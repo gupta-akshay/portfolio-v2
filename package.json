@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "NODE_OPTIONS='--trace-deprecation' next dev",
-    "build": "next build",
+    "build": "pnpm lint && pnpm test && next build",
     "start": "next start",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
@@ -23,7 +23,6 @@
     "@aws-sdk/s3-request-presigner": "^3.1197.0",
     "@mdx-js/loader": "^3.1.1",
     "@neondatabase/serverless": "^1.2.2",
-    "@next/bundle-analyzer": "^16.5.3",
     "@next/mdx": "^16.5.3",
     "@sentry/nextjs": "^11.29.0",
     "@types/mdx": "^2.0.14",

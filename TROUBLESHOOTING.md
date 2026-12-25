@@ -40,6 +40,7 @@ Runtime errors are logged through `src/app/utils/logger.ts` and reported to Sent
 
 - Check that `DATABASE_URL` is set and the Neon project is active.
 - Deploying does not run migrations. Run `pnpm db:migrate`, which uses `DATABASE_URL` from `.env.local`, so check that it points to the database you mean to change.
+- Add columns before deploying the code that uses them. Drop columns only after the code that no longer uses them is live.
 
 ## Works locally but not on Vercel
 

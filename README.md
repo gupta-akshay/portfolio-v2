@@ -30,7 +30,7 @@ Next.js App Router portfolio with MDX blogging, a custom music player, emoji rea
 - Sass modules + global Sass architecture
 - Space Grotesk (display/body) + Space Mono (metadata, numerals) via `next/font`
 - MDX (`@next/mdx`, `remark-gfm`, `rehype-slug`, `rehype-prism-plus`); Mermaid is rendered on the client
-- TanStack Form + Zod for contact validation
+- Zod for contact validation
 - Drizzle ORM + Neon/PostgreSQL (emoji reactions)
 - AWS S3 + CloudFront signing for music delivery
 - Resend for email sending
@@ -169,7 +169,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Command                   | Description                                  |
 | ------------------------- | -------------------------------------------- |
 | `pnpm dev`                | Start Next.js dev server                     |
-| `pnpm build`              | Production build                             |
+| `pnpm build`              | Lint, test, then production build            |
 | `pnpm start`              | Run production server                        |
 | `pnpm lint`               | Run oxlint (type-aware)                      |
 | `pnpm lint:fix`           | Run oxlint and apply safe fixes              |
@@ -180,7 +180,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `pnpm db:generate`        | Generate Drizzle migrations                  |
 | `pnpm db:migrate`         | Apply migrations                             |
 | `pnpm db:studio`          | Open Drizzle Studio                          |
-| `ANALYZE=true pnpm build` | Build with bundle analyzer                   |
+| `pnpm next analyze`       | Inspect bundle size (Turbopack analyzer)     |
 
 ## Blog Authoring (MDX)
 

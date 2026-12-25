@@ -22,11 +22,13 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isFetched, setIsFetched] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   const handleReaction = async (emoji: string) => {
     if (isLoading) return;
 
     setIsLoading(true);
+    setHasError(false);
 
     try {
       const fingerprint = getOrCreateFingerprint();
@@ -51,8 +53,11 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
         } else {
           setUserReactions((prev) => prev.filter((r) => r !== emoji));
         }
+      } else {
+        setHasError(true);
       }
     } catch (error) {
+      setHasError(true);
       logger.error('Error adding reaction:', error);
     } finally {
       setIsLoading(false);
@@ -115,6 +120,11 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
 
   return (
     <div className={styles.emojiReactionsContainer}>
+      {hasError && (
+        <p className={styles.error} role='alert'>
+          Could not save your reaction. Please try again.
+        </p>
+      )}
       <div className={styles.emojiReactionsBar}>
         {EMOJI_OPTIONS.map((emoji) => {
           const count = getReactionCount(emoji);

@@ -1,6 +1,5 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 /** @type {import('next').NextConfig} */
-import bundleAnalyzer from '@next/bundle-analyzer';
 import createMDX from '@next/mdx';
 
 const nextConfig = {
@@ -8,8 +7,6 @@ const nextConfig = {
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   reactCompiler: true,
   experimental: {
-    optimizeServerReact: true,
-    serverMinification: true,
     optimizePackageImports: ['react-hot-toast', 'resend', 'zod'],
   },
 
@@ -62,14 +59,14 @@ const nextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.clarity.ms https://www.googletagmanager.com https://va.vercel-scripts.com https://vercel.live https://scripts.clarity.ms https://static.cloudflareinsights.com",
               "style-src 'self' 'unsafe-inline' https://vercel.live",
-              "img-src 'self' data: blob: https://*.google.com https://*.googleapis.com https://*.s3.amazonaws.com https://*.cloudfront.net https://*.clarity.ms https://*.bing.com https://www.google-analytics.com https://akshaygupta.live https://www.googletagmanager.com https://vercel.live https://vercel.com",
+              "img-src 'self' data: blob: https://*.google.com https://*.googleapis.com https://*.s3.amazonaws.com https://*.cloudfront.net https://*.clarity.ms https://*.bing.com https://*.google-analytics.com https://akshaygupta.live https://www.googletagmanager.com https://vercel.live https://vercel.com",
               "font-src 'self' 'unsafe-inline' https://vercel.live https://assets.vercel.com",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self'",
               "frame-ancestors 'none'",
               "frame-src 'self' https://www.google.com https://vercel.live",
-              "connect-src 'self' https://*.s3.amazonaws.com https://*.s3.ap-south-1.amazonaws.com https://*.cloudfront.net https://*.clarity.ms https://www.google-analytics.com https://www.googletagmanager.com https://github-contributions-api.jogruber.de https://vercel.live wss://ws-us3.pusher.com https://*.ingest.sentry.io https://cloudflareinsights.com https://static.cloudflareinsights.com",
+              "connect-src 'self' https://*.s3.amazonaws.com https://*.s3.ap-south-1.amazonaws.com https://*.cloudfront.net https://*.clarity.ms https://*.google-analytics.com https://*.google.com https://www.googletagmanager.com https://github-contributions-api.jogruber.de https://vercel.live wss://ws-us3.pusher.com https://*.ingest.sentry.io https://cloudflareinsights.com https://static.cloudflareinsights.com",
               "media-src 'self' blob: https://*.s3.amazonaws.com https://*.s3.ap-south-1.amazonaws.com https://*.cloudfront.net",
               'upgrade-insecure-requests',
             ].join('; '),
@@ -104,10 +101,6 @@ const nextConfig = {
   },
 };
 
-const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === 'true',
-});
-
 // MDX configuration with plugins
 const withMDX = createMDX({
   options: {
@@ -121,7 +114,7 @@ const withMDX = createMDX({
   },
 });
 
-export default withSentryConfig(withMDX(withBundleAnalyzer(nextConfig)), {
+export default withSentryConfig(withMDX(nextConfig), {
   // For all available options, see:
   // https://www.npmjs.com/package/@sentry/webpack-plugin#options
 
@@ -149,17 +142,5 @@ export default withSentryConfig(withMDX(withBundleAnalyzer(nextConfig)), {
   // side errors will fail.
   tunnelRoute: '/monitoring',
 
-  webpack: {
-    // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
-    // See the following for more information:
-    // https://docs.sentry.io/product/crons/
-    // https://vercel.com/docs/cron-jobs
-    automaticVercelMonitors: true,
-
-    // Tree-shaking options for reducing bundle size
-    treeshake: {
-      // Automatically tree-shake Sentry logger statements to reduce bundle size
-      removeDebugLogging: true,
-    },
-  },
+  bundleSizeOptimizations: { excludeDebugStatements: true },
 });

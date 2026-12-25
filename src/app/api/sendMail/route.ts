@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
 
     // Validate input using Zod
     const result = contactSchema.safeParse(body);

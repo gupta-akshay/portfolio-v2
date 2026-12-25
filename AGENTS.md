@@ -6,7 +6,7 @@ This file provides guidance to AI Agents when working with code in this reposito
 
 ```bash
 pnpm dev              # Start dev server (Next.js + Turbopack)
-pnpm build            # Production build
+pnpm build            # Lint, test, then production build
 pnpm lint             # Run oxlint (type-aware, config in .oxlintrc.json)
 pnpm lint:fix         # oxlint with safe autofixes
 pnpm typecheck        # tsc --noEmit (TypeScript 7)
@@ -15,12 +15,12 @@ pnpm images:to-webp   # Convert images in public/ to WebP
 pnpm db:generate      # Generate Drizzle migrations from schema changes
 pnpm db:migrate       # Apply migrations to Neon/PostgreSQL
 pnpm db:studio        # Open Drizzle Studio UI
-ANALYZE=true pnpm build  # Build with bundle analyzer
+pnpm next analyze     # Inspect bundle size (Turbopack analyzer)
 ```
 
 `pnpm test` runs the handful of `*.test.ts` files on Node's built-in test runner
 (`node --test`) — there is no test framework, and only non-obvious logic has a
-check (contact emails, reaction validation, date formatting). Package manager is **pnpm**;
+check (contact emails, reaction validation, rate limiting, date formatting). Package manager is **pnpm**;
 Node **24.22.3** (`.nvmrc` for nvm, `mise.toml` for mise — keep them in sync).
 
 ## Architecture
@@ -135,3 +135,21 @@ export const metadata = {
 See `.env.example` (copy to `.env.local`) and README.md for the full list; `src/env.ts` is the authoritative schema. Required for local dev: `DATABASE_URL`, `RESEND_API_KEY`, AWS vars, and `NEXT_PUBLIC_SITE_URL`. CloudFront vars are optional (S3 fallback).
 
 Extra docs in repo root: `TROUBLESHOOTING.md`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

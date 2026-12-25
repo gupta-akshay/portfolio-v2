@@ -2,6 +2,12 @@ import { useState, useEffect, RefObject } from 'react';
 import { Track } from '@/app/types';
 import { logger } from '@/app/utils/logger';
 
+/** Pausing before play() has started rejects it with AbortError; not a fault. */
+export const logPlayError = (error: unknown) => {
+  if (error instanceof DOMException && error.name === 'AbortError') return;
+  logger.error('Error playing audio:', error);
+};
+
 /**
  * Custom hook to manage audio playback state and controls
  */
@@ -21,22 +27,6 @@ export const useAudioPlayback = (
   const currentTrack =
     currentTrackIndex !== null ? tracks[currentTrackIndex] : null;
 
-  // Memoized next/previous handlers to avoid unnecessary re-renders
-  const handleNext = () => {
-    setCurrentTrackIndex((prevIndex) => {
-      if (prevIndex === null) return tracks.length > 0 ? 0 : null;
-      return prevIndex === tracks.length - 1 ? 0 : prevIndex + 1;
-    });
-  };
-
-  const handlePrevious = () => {
-    setCurrentTrackIndex((prevIndex) => {
-      if (prevIndex === null)
-        return tracks.length > 0 ? tracks.length - 1 : null;
-      return prevIndex === 0 ? tracks.length - 1 : prevIndex - 1;
-    });
-  };
-
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume, audioRef]);
@@ -54,30 +44,6 @@ export const useAudioPlayback = (
       resetTime();
     }
   }, [currentTrackIndex, audioRef]);
-
-  const handlePlayPause = async () => {
-    if (!audioRef.current || !currentTrack) {
-      logger.warn('Audio element or current track is missing');
-      return;
-    }
-
-    const audio = audioRef.current;
-
-    try {
-      audio.volume = volume;
-
-      if (isPlaying) {
-        audio.pause();
-      } else {
-        // play() resolves once the browser has buffered enough to start, and
-        // rejects if the source fails — no readiness handshake needed here.
-        await audio.play();
-      }
-    } catch (error) {
-      logger.error('Error playing audio:', error);
-      setIsPlaying(false);
-    }
-  };
 
   /** Seek to an absolute time in seconds (waveform scrub, keyboard slider). */
   const seekTo = (time: number) => {
@@ -98,7 +64,9 @@ export const useAudioPlayback = (
   };
 
   const toggleMute = () => {
-    setIsMuted((prevMuted) => !prevMuted);
+    // Zero volume counts as muted, so unmuting has to raise it.
+    if (volume === 0) setVolume(0.7);
+    setIsMuted(volume !== 0 && !isMuted);
   };
 
   return {
@@ -115,9 +83,6 @@ export const useAudioPlayback = (
     duration,
     setDuration,
     currentTrack,
-    handlePlayPause,
-    handleNext,
-    handlePrevious,
     seekTo,
     handleVolumeChange,
     toggleMute,
