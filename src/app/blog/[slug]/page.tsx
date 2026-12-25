@@ -127,7 +127,7 @@ const SingleBlogPage = async ({ params }: SingleBlogPageProps) => {
                   </span>
                 ))}
               </div>
-              <h2>{metadata.title}</h2>
+              <h1>{metadata.title}</h1>
               <div className={styles.media}>
                 <div className={styles.avatar}>
                   <Image
