@@ -1,6 +1,7 @@
 import { logger } from '@/app/utils/logger';
 
 const STORAGE_KEY = 'blog_reactions_fingerprint';
+let sessionFingerprint: string | undefined;
 
 /**
  * Stable anonymous id used to attribute reactions. It is persisted in
@@ -21,6 +22,7 @@ export function getOrCreateFingerprint(): string {
       'localStorage not available, using session fingerprint:',
       error
     );
-    return crypto.randomUUID();
+    // Keep one id for the visit, or every click would count as a new visitor.
+    return (sessionFingerprint ??= crypto.randomUUID());
   }
 }

@@ -44,18 +44,6 @@ $shadow-card-float-hover: 8px 8px 0 var(--shadow-ink);
   object-fit: cover;
 }
 
-.coverBadge {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: $px-theme;
-  padding: 6px 14px;
-  border: 1px solid $px-theme-rgb-1;
-  border-radius: 0;
-  background: $px-theme-rgb-2;
-}
-
 .body {
   padding: 22px;
   display: flex;

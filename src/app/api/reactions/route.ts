@@ -136,7 +136,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const parsed = reactionSchema.safeParse(await request.json());
+    const parsed = reactionSchema.safeParse(
+      await request.json().catch(() => null)
+    );
     if (!parsed.success || !(await getBlogBySlug(parsed.data.blogSlug))) {
       return NextResponse.json({ error: 'Invalid reaction' }, { status: 400 });
     }

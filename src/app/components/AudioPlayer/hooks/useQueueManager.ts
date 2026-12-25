@@ -79,31 +79,18 @@ export const useQueueManager = (tracks: Track[]) => {
     setQueue((current) => current.slice(count));
   };
 
-  // Get the next track index
-  const getNextTrackIndex = (currentIndex: number | null) => {
-    if (tracks.length === 0) return null;
-
-    if (currentIndex === null) return 0;
-
-    if (queue.length > 0) {
-      const nextTrack = queue[0];
-      if (!nextTrack) return Math.min(currentIndex + 1, tracks.length - 1);
-
-      setQueue((prevQueue) => prevQueue.slice(1));
-
-      const idx = tracks.findIndex((track) => track.id === nextTrack.id);
-      return idx !== -1 ? idx : currentIndex;
+  /**
+   * Take the next track off the queue, or fall back to list order. Null at the
+   * end of the list; the current index when the track is queued after itself.
+   */
+  const getNextTrackIndex = (currentIndex: number) => {
+    const nextTrack = queue[0];
+    if (nextTrack) {
+      advanceQueue(1);
+      return tracks.findIndex((track) => track.id === nextTrack.id);
     }
 
-    return Math.min(currentIndex + 1, tracks.length - 1);
-  };
-
-  // Get the previous track index
-  const getPreviousTrackIndex = (currentIndex: number | null) => {
-    if (tracks.length === 0) return null;
-    return currentIndex === null
-      ? tracks.length - 1
-      : Math.max(currentIndex - 1, 0);
+    return currentIndex + 1 < tracks.length ? currentIndex + 1 : null;
   };
 
   return {
@@ -119,6 +106,5 @@ export const useQueueManager = (tracks: Track[]) => {
     queueFrom,
     advanceQueue,
     getNextTrackIndex,
-    getPreviousTrackIndex,
   };
 };

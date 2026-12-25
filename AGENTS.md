@@ -6,7 +6,7 @@ This file provides guidance to AI Agents when working with code in this reposito
 
 ```bash
 pnpm dev              # Start dev server (Next.js + Turbopack)
-pnpm build            # Production build
+pnpm build            # Lint, test, then production build
 pnpm lint             # Run oxlint (type-aware, config in .oxlintrc.json)
 pnpm lint:fix         # oxlint with safe autofixes
 pnpm typecheck        # tsc --noEmit (TypeScript 7)
@@ -15,12 +15,12 @@ pnpm images:to-webp   # Convert images in public/ to WebP
 pnpm db:generate      # Generate Drizzle migrations from schema changes
 pnpm db:migrate       # Apply migrations to Neon/PostgreSQL
 pnpm db:studio        # Open Drizzle Studio UI
-ANALYZE=true pnpm build  # Build with bundle analyzer
+pnpm next analyze     # Inspect bundle size (Turbopack analyzer)
 ```
 
 `pnpm test` runs the handful of `*.test.ts` files on Node's built-in test runner
 (`node --test`) — there is no test framework, and only non-obvious logic has a
-check (contact emails, reaction validation, date formatting). Package manager is **pnpm**;
+check (contact emails, reaction validation, rate limiting, date formatting). Package manager is **pnpm**;
 Node **24.22.3** (`.nvmrc` for nvm, `mise.toml` for mise — keep them in sync).
 
 ## Architecture

@@ -82,6 +82,14 @@
   }
 }
 
+.error {
+  margin: 0 0 8px;
+  padding: 6px 12px;
+  background: $px-theme;
+  color: $px-black;
+  font-size: 13px;
+}
+
 .emojiReactionBtn {
   display: flex;
   flex-direction: column;

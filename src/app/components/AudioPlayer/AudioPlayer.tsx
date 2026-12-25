@@ -4,7 +4,7 @@ import { useRef, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as Sentry from '@sentry/nextjs';
 import { Track } from '@/app/types';
-import { useAudioPlayback } from './hooks/useAudioPlayback';
+import { logPlayError, useAudioPlayback } from './hooks/useAudioPlayback';
 import { useQueueManager } from './hooks/useQueueManager';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { TrackList, PlayerBar, QueuePanel, Toast } from './components';
@@ -84,8 +84,6 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     setDuration,
     currentTrack,
     handlePlayPause: baseHandlePlayPause,
-    handleNext: baseHandleNext,
-    handlePrevious: baseHandlePrevious,
     seekTo,
     handleVolumeChange,
     toggleMute,
@@ -104,7 +102,6 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     queueFrom,
     advanceQueue,
     getNextTrackIndex,
-    getPreviousTrackIndex,
   } = useQueueManager(tracks);
 
   const showToast = (message: string) => {
@@ -147,18 +144,27 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     savePrefs({ trackId: currentTrackId, volume });
   }, [currentTrackId, volume]);
 
-  // Enhanced next/previous handlers that use queue management.
+  // Every move to another track goes through here. Setting the same index again
+  // would change nothing, so a track that follows itself is restarted by hand.
+  const goToTrack = (index: number) => {
+    if (index !== currentTrackIndex) {
+      setCurrentTrackIndex(index);
+    } else if (currentUrl) {
+      seekTo(0);
+      // While loading, handleCanPlay starts it.
+      if (!isLoading) void audioRef.current?.play().catch(logPlayError);
+    } else if (!isLoading) {
+      setUrlRefreshes((count) => count + 1);
+    }
+  };
+
+  // Next/previous handlers that use queue management.
   // These are intentionally metric-free — handleEnded calls handleNext for
   // natural track completion, which should not register as a user skip.
   const handleNext = () => {
-    if (currentTrackIndex !== null) {
-      const nextIndex = getNextTrackIndex(currentTrackIndex);
-      if (nextIndex !== null) {
-        setCurrentTrackIndex(nextIndex);
-      }
-    } else {
-      baseHandleNext();
-    }
+    if (currentTrackIndex === null) return;
+    const nextIndex = getNextTrackIndex(currentTrackIndex);
+    if (nextIndex !== null) goToTrack(nextIndex);
   };
 
   const handlePrevious = () => {
@@ -171,12 +177,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     }
 
     if (currentTrackIndex !== null) {
-      const prevIndex = getPreviousTrackIndex(currentTrackIndex);
-      if (prevIndex !== null) {
-        setCurrentTrackIndex(prevIndex);
-      }
-    } else {
-      baseHandlePrevious();
+      setCurrentTrackIndex(Math.max(currentTrackIndex - 1, 0));
     }
   };
 
@@ -241,10 +242,24 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
         (track) => track.id === queue[index]!.id
       );
       if (trackIndex !== -1) {
-        setCurrentTrackIndex(trackIndex);
+        goToTrack(trackIndex);
         advanceQueue(index + 1);
       }
     }
+  };
+
+  // Unload the audio, or play would resume the previous track under this one's
+  // title. With no URL left, pressing play requests a new one.
+  const handleLoadFailure = () => {
+    audioRef.current?.removeAttribute('src');
+    audioRef.current?.load();
+    setCurrentUrl(null);
+    setCurrentPeaks(null);
+    setDuration(0);
+    setIsPlaying(false);
+    setIsLoading(false);
+    setIsMetadataLoaded(true);
+    showToast('Could not load track — press play to retry');
   };
 
   // Swap in the signed URL for the current track. Readiness is reported by the
@@ -281,18 +296,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
         setCurrentPeaks(peaks ?? null);
       } catch (error) {
         logger.error('Error setting up track:', error);
-        if (!cancelled) {
-          // Unload the previous track, or play would resume it under this
-          // track's title.
-          audioRef.current?.removeAttribute('src');
-          audioRef.current?.load();
-          setCurrentUrl(null);
-          setCurrentPeaks(null);
-          setDuration(0);
-          setIsLoading(false);
-          setIsMetadataLoaded(true);
-          showToast('Could not load track — press play to retry');
-        }
+        if (!cancelled) handleLoadFailure();
       }
     };
 
@@ -444,23 +448,22 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
   };
 
   const handleError = (e: React.SyntheticEvent<HTMLAudioElement>) => {
-    setIsLoading(false);
+    if (!currentTrackId) return;
+    resumeAtRef.current = { trackId: currentTrackId, time: currentTime };
 
     // An expired URL is replaced and playback picks up where it stopped. Any
-    // other failure would only repeat, so it is left alone.
-    if (
-      currentTrackId &&
-      Date.now() - urlFetchedAtRef.current > URL_LIFETIME_MS
-    ) {
-      resumeAtRef.current = { trackId: currentTrackId, time: currentTime };
+    // other failure would only repeat, so the listener decides when to retry.
+    if (Date.now() - urlFetchedAtRef.current > URL_LIFETIME_MS) {
+      setIsLoading(false);
       restoringFromStorageRef.current = e.currentTarget.paused;
       setUrlRefreshes((count) => count + 1);
+    } else {
+      handleLoadFailure();
     }
   };
 
   const handleWaiting = () => {
     setIsLoading(true);
-    setIsPlaying(false);
   };
 
   const handlePlaying = () => {
@@ -494,7 +497,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       <TrackList
         tracks={tracks}
         currentTrackIndex={currentTrackIndex}
-        isPlaying={isPlaying && !isLoading}
+        isPlaying={isPlaying}
         currentTime={currentTime}
         duration={duration}
         activePeaks={currentPeaks}
@@ -521,7 +524,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
               currentTime={currentTime}
               duration={duration}
               volume={volume}
-              isMuted={isMuted}
+              isMuted={isMuted || volume === 0}
               isShuffleActive={isShuffleActive}
               isQueueVisible={isQueueVisible}
               onSeek={seekTo}

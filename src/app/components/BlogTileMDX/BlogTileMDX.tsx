@@ -20,8 +20,6 @@ const BlogTileMDX = ({
 
   const formattedDate = formatDate(metadata.publishedAt);
 
-  const primaryCategory = metadata.categories[0];
-
   // Cards sit in a near-fixed-width grid, so a character budget approximates
   // "as many tags as fit on one line" without measuring the DOM.
   // ponytail: char budget, swap for a ResizeObserver if the tile stops being
@@ -43,21 +41,15 @@ const BlogTileMDX = ({
         aria-label={`Read ${metadata.title}`}
       >
         <div className={styles.cover}>
-          {metadata.coverImage ? (
-            <Image
-              src={metadata.coverImage}
-              alt={metadata.coverImageAlt || metadata.title}
-              width={1792}
-              height={1024}
-              className={styles.coverImage}
-              sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px'
-              loading={eager ? 'eager' : 'lazy'}
-            />
-          ) : (
-            primaryCategory && (
-              <span className={styles.coverBadge}>{primaryCategory}</span>
-            )
-          )}
+          <Image
+            src={metadata.coverImage}
+            alt={metadata.coverImageAlt || metadata.title}
+            width={1792}
+            height={1024}
+            className={styles.coverImage}
+            sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px'
+            loading={eager ? 'eager' : 'lazy'}
+          />
         </div>
 
         <div className={styles.body}>

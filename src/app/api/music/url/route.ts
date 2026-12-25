@@ -18,11 +18,11 @@ function isAllowedPath(path: string): boolean {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as {
+    const body = (await request.json().catch(() => null)) as {
       path?: unknown;
       download?: unknown;
-    };
-    const { path, download } = body;
+    } | null;
+    const { path, download } = body ?? {};
 
     if (!path || !isAllowedPath(path as string)) {
       return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
