@@ -279,6 +279,9 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     const track = currentTrack;
     if (!track) return;
 
+    // A saved position is for retrying the track that failed, not a later visit.
+    if (resumeAtRef.current?.trackId !== track.id) resumeAtRef.current = null;
+
     // A track restored from localStorage, or reloaded while paused, is queued
     // up, not started; anything else means the listener asked for this track
     // and expects it to play.
