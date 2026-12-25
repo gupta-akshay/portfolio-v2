@@ -102,7 +102,7 @@ Two build-level gotchas that have already caused silent breakage:
 
 ### TypeScript 7 and linting
 
-- **`typescript` is 7.x** (the native Go compiler). It ships **no JavaScript compiler API** (planned for 7.1), so do not add tools that import `typescript` programmatically (typescript-eslint, ts-morph, ts-node, TS webpack loaders). If one becomes unavoidable, give that tool `@typescript/typescript6` rather than downgrading the project.
+- **`typescript` is 7.x** (the native Go compiler). It does **not ship the classic JavaScript compiler API** (7.1 adds a new, different one under subpaths such as `typescript/sync`), so do not add tools that import `typescript` programmatically (typescript-eslint, ts-morph, ts-node, TS webpack loaders). If one becomes unavoidable, give that tool `@typescript/typescript6` rather than downgrading the project.
 - `next build` type-checks by running the project's `tsc` CLI (the Next 16.4 default), so build type errors are raw `tsc` output, not Next-formatted.
 - The `next` entry under `plugins` in `tsconfig.json` is a tsserver plugin. The TS 7 native language server does not load tsserver plugins; it only takes effect in an editor running a TS 6 language service.
 - **Lint is oxlint — there is no ESLint.** `.oxlintrc.json` (JSONC, comments allowed) carries the eslint-config-next rule set (core-web-vitals + typescript) as mapped by `@oxlint/migrate`, the React Compiler rules, oxlint's `correctness` category, and type-aware rules through `oxlint-tsgolint`. Every rule switched off has a comment saying why. Suppress with `// oxlint-disable-next-line <plugin>/<rule>`.

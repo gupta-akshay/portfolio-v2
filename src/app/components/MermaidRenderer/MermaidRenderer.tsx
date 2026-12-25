@@ -47,7 +47,7 @@ const MermaidRenderer = () => {
 
       mermaid.initialize({
         startOnLoad: false,
-        theme: mode === 'light' ? 'default' : 'dark',
+        theme: mode === 'light' ? 'classic' : 'classic-dark',
         layout: 'dagre',
         look: 'classic',
         securityLevel: 'strict',
