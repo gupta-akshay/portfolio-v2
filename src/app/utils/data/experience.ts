@@ -25,17 +25,9 @@ export const experienceData: CompanyExperience[] = [
       {
         id: 'senior-staff-engineer',
         position: 'Senior Staff Engineer',
-        startDate: '2024-05-01',
-        description:
-          'Developed an AI-powered Support ChatBot to automate recurring client issue resolution, reducing human dependency and improving response efficiency, while also redesigning and standardizing logging mechanisms, cutting Google Cloud Logging costs by 40%.',
-      },
-      {
-        id: 'staff-engineer',
-        position: 'Staff Engineer',
         startDate: '2024-01-01',
-        endDate: '2024-05-01',
         description:
-          "Enhanced PeopleGrove's first acquisition 'Student Opportunity Center' for optimal performance and led projects to reduce technical debt across key product codebases, significantly improving system efficiency.",
+          'Leading the architecture and implementation of CoreV3, a multi-tenant experiential learning platform that replaces a fragmented legacy PHP ecosystem. Built MCP servers that let AI assistants analyze PostgreSQL and search code across repositories, delivered a RAG-based support chatbot, led the zero-downtime migration of the Student Opportunity Center from Firestore to PostgreSQL, and cut Google Cloud Logging costs by 50%.',
       },
       {
         id: 'engineering-manager',
@@ -43,7 +35,7 @@ export const experienceData: CompanyExperience[] = [
         startDate: '2022-04-01',
         endDate: '2023-12-31',
         description:
-          'Mentored a team of junior developers, spearheaded a BigQuery data sync process for Customer.io, and crafted a migration tool, seamlessly upgrading over 200 clients to PeopleGrove V2.',
+          'Mentored and managed 3 engineers, launched an NLP-powered messaging system that lifted user engagement by 20%, built a real-time sync pipeline between BigQuery and Customer.io, and led a migration tool that moved 200+ university customer sites to PeopleGrove V2.',
       },
       {
         id: 'senior-sde',
@@ -59,7 +51,7 @@ export const experienceData: CompanyExperience[] = [
         startDate: '2020-04-01',
         endDate: '2021-03-31',
         description:
-          'Developed automated Cron jobs, transitioned code from Angular.js to React enhancing user engagement, and mastered worker threads for efficient processing of CPU-intensive tasks.',
+          'Developed automated cron jobs, transitioned code from AngularJS to React enhancing user engagement, and mastered worker threads for efficient processing of CPU-intensive tasks.',
       },
       {
         id: 'sde-i',
@@ -84,7 +76,7 @@ export const experienceData: CompanyExperience[] = [
         startDate: '2018-10-14',
         endDate: '2019-03-17',
         description:
-          'Built an integrated application combining Tableau, PowerBI, and SAP BO with SSO via Azure and conducted extensive React.js training, elevating organizational development capabilities.',
+          'Built an integrated application combining Tableau, PowerBI, and SAP BO with SSO via Azure and conducted extensive React training, elevating organizational development capabilities.',
       },
       {
         id: 'ase-trainee-tcs',

@@ -50,10 +50,6 @@ export const skillsData = [
     icon: 'googlecloud',
   },
   {
-    name: 'Amazon Web Services',
-    icon: 'aws',
-  },
-  {
     name: 'Docker',
     icon: 'docker',
   },

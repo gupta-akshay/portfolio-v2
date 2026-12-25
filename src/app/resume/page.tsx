@@ -9,7 +9,7 @@ import { createPageMetadata } from '@/lib/metadata';
 import styles from '@/app/styles/sections/resumeSection.module.scss';
 
 const siteUrl = getSiteUrl();
-const resumeDescription = `Resume of Akshay Gupta — Senior Staff Engineer with ${getYearsOfExperience()}+ years building scalable backend, platform, and AI-enabled systems on GCP and AWS.`;
+const resumeDescription = `Resume of Akshay Gupta — Senior Staff Engineer with ${getYearsOfExperience()}+ years building scalable backend, platform, and AI-enabled systems on GCP.`;
 
 export const metadata = createPageMetadata({
   title: 'Resume',
@@ -88,6 +88,8 @@ export default function Resume() {
                 <Link href='/'>
                   {resumeData.website.replace('https://', '')}
                 </Link>
+                <a href={resumeData.linkedin}>LinkedIn</a>
+                <a href={resumeData.github}>GitHub</a>
               </div>
             </div>
             <ResumeActions />
@@ -130,6 +132,11 @@ export default function Resume() {
                   <div key={role.position} className={styles.roleBlock}>
                     <div className={styles.roleHeaderRow}>
                       <h4 className={styles.roleTitle}>{role.position}</h4>
+                      {role.location && (
+                        <span className={styles.companyLocation}>
+                          {role.location}
+                        </span>
+                      )}
                       <span className={styles.roleDates}>
                         {formatYearMonth(role.startDate)} –{' '}
                         {role.endDate === 'present'
