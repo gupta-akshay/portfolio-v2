@@ -64,7 +64,6 @@ export const useAudioPlayback = (
     const audio = audioRef.current;
 
     try {
-      audio.muted = false;
       audio.volume = volume;
 
       if (isPlaying) {

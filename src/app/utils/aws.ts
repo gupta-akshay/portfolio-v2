@@ -29,7 +29,7 @@ const BUCKET_NAME = serverEnv.AWS_BUCKET_NAME;
 const parseTrackMetadata = (fileKey: string) => {
   const fileName = fileKey.split('/').pop() || '';
   const cleanFileName = fileName.replace(/\.(mp3|wav)$/, '');
-  const matches = cleanFileName.match(/\[(.*?)\]/g) || [];
+  const matches = cleanFileName.match(/\[[^[\]]*\]/g) || [];
   const parts = matches.map((m) => m.slice(1, -1));
 
   return {
@@ -148,4 +148,29 @@ export async function getAudioUrl(path: string): Promise<string> {
     logger.error('Error getting audio URL:', error);
     throw error;
   }
+}
+
+/**
+ * Get a signed URL that saves the file under its title instead of playing it.
+ * Always S3: browsers ignore `<a download>` across origins, so the response has
+ * to carry Content-Disposition, and S3 can set that per signed URL.
+ */
+export async function getAudioDownloadUrl(path: string): Promise<string> {
+  const title = formatTrackTitle(parseTrackMetadata(path));
+  const extension = path.slice(path.lastIndexOf('.'));
+  // encodeURIComponent leaves ' ( ) * alone, which RFC 5987 does not allow.
+  const fileName = encodeURIComponent(`${title}${extension}`).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+
+  return getSignedUrl(
+    s3Client,
+    new GetObjectCommand({
+      Bucket: BUCKET_NAME,
+      Key: path,
+      ResponseContentDisposition: `attachment; filename*=UTF-8''${fileName}`,
+    }),
+    { expiresIn: 300 }
+  );
 }

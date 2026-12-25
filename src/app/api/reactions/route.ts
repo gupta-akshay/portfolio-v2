@@ -6,6 +6,8 @@ import { db } from '../../../../db';
 import { blogReactions, anonymousUsers } from '../../../../db/schema';
 import { logger } from '@/app/utils/logger';
 import { rateLimit, getClientIp } from '@/app/utils/ratelimit';
+import { getBlogBySlug } from '@/lib/mdx';
+import { reactionSchema } from './schema';
 
 function reportDuration(
   method: 'GET' | 'POST',
@@ -131,65 +133,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { blogSlug, emoji, fingerprint } = await request.json();
-
-    // The client always sends one: getOrCreateFingerprint() returns a UUID even
-    // when localStorage is unavailable.
-    if (!blogSlug || !emoji || !fingerprint) {
-      return NextResponse.json(
-        { error: 'Blog slug, emoji and fingerprint are required' },
-        { status: 400 }
-      );
+    const parsed = reactionSchema.safeParse(await request.json());
+    if (!parsed.success || !(await getBlogBySlug(parsed.data.blogSlug))) {
+      return NextResponse.json({ error: 'Invalid reaction' }, { status: 400 });
     }
+    const { blogSlug, emoji, fingerprint } = parsed.data;
 
     const ipHash = hashIP(getClientIp(request));
     const userAgent = request.headers.get('user-agent') || '';
 
-    // Find or create anonymous user
-    const user = await db
-      .select()
-      .from(anonymousUsers)
-      .where(eq(anonymousUsers.fingerprint, fingerprint))
-      .limit(1);
+    // Find or create the anonymous user in one statement, so two first-time
+    // requests cannot race each other on the unique fingerprint.
+    const [user] = await db
+      .insert(anonymousUsers)
+      .values({ fingerprint, ipHash, userAgent })
+      .onConflictDoUpdate({
+        target: anonymousUsers.fingerprint,
+        set: { lastSeen: new Date() },
+      })
+      .returning({ id: anonymousUsers.id });
+    const userId = user!.id;
 
-    let userId: string | undefined;
-
-    if (user.length === 0) {
-      // Create new anonymous user
-      const newUser = await db
-        .insert(anonymousUsers)
-        .values({
-          fingerprint,
-          ipHash,
-          userAgent,
-        })
-        .returning();
-      userId = newUser[0]?.id;
-      if (!userId) {
-        return NextResponse.json(
-          { error: 'Failed to create user' },
-          { status: 500 }
-        );
-      }
-    } else {
-      // Update existing user's last seen
-      userId = user[0]?.id;
-      if (!userId) {
-        return NextResponse.json(
-          { error: 'Invalid user data' },
-          { status: 500 }
-        );
-      }
-      await db
-        .update(anonymousUsers)
-        .set({ lastSeen: new Date() })
-        .where(eq(anonymousUsers.id, userId));
-    }
-
-    // Check if user already reacted with this specific emoji to this blog post
-    const existingReaction = await db
-      .select()
-      .from(blogReactions)
+    // Toggle: remove the reaction if it exists, otherwise add it. The unique
+    // index turns a concurrent second insert into a no-op.
+    const removed = await db
+      .delete(blogReactions)
       .where(
         and(
           eq(blogReactions.blogSlug, blogSlug),
@@ -197,21 +165,14 @@ export async function POST(request: NextRequest) {
           eq(blogReactions.emoji, emoji)
         )
       )
-      .limit(1);
+      .returning({ id: blogReactions.id });
 
-    const isRemoving = existingReaction.length > 0 && !!existingReaction[0]?.id;
-    if (isRemoving) {
-      // User already reacted with this emoji, remove the reaction (toggle off)
+    const isRemoving = removed.length > 0;
+    if (!isRemoving) {
       await db
-        .delete(blogReactions)
-        .where(eq(blogReactions.id, existingReaction[0]!.id));
-    } else {
-      // Create new reaction (user can have multiple different emoji reactions)
-      await db.insert(blogReactions).values({
-        blogSlug,
-        emoji,
-        userId: userId!,
-      });
+        .insert(blogReactions)
+        .values({ blogSlug, emoji, userId })
+        .onConflictDoNothing();
     }
 
     Sentry.metrics.count('blog.reaction.toggle', 1, {

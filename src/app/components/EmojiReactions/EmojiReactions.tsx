@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { getOrCreateFingerprint } from '@/app/utils/fingerprint';
 import { logger } from '@/app/utils/logger';
+import { EMOJI_OPTIONS } from '@/lib/reactions';
 
 import styles from './EmojiReactions.module.scss';
 
@@ -14,8 +15,6 @@ interface Reaction {
 interface EmojiReactionsProps {
   blogSlug: string;
 }
-
-const EMOJI_OPTIONS = ['👍', '❤️', '😄', '😮', '🎉', '🔥'];
 
 export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
   const [reactions, setReactions] = useState<Reaction[]>([]);

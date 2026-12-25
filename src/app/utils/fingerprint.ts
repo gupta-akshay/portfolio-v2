@@ -16,8 +16,7 @@ export function getOrCreateFingerprint(): string {
     localStorage.setItem(STORAGE_KEY, fingerprint);
     return fingerprint;
   } catch (error) {
-    // localStorage unavailable (private browsing, quota exceeded). The API
-    // falls back to its own server-side fingerprint when this one churns.
+    // localStorage unavailable (private browsing, quota exceeded).
     logger.warn(
       'localStorage not available, using session fingerprint:',
       error

@@ -2,22 +2,30 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { z } from 'zod';
 import * as Sentry from '@sentry/nextjs';
-import {
-  escapeHtml,
-  replaceMergeFields,
-} from '@/app/utils/apiUtils/replaceMergeFields';
-import userHtmlString from '@/app/utils/apiUtils/userEmailHTML';
-import leadGenHtmlString from '@/app/utils/apiUtils/leadGenHTML';
+import { sendContactEmails } from '@/app/utils/apiUtils/sendContactEmails';
 import { logger } from '@/app/utils/logger';
 import { rateLimit } from '@/app/utils/ratelimit';
 import { serverEnv } from '@/env';
+import { CONTACT_LIMITS } from '@/lib/contact-limits';
 
 // Define a schema for input validation
 const contactSchema = z.object({
-  name: z.string().min(1, { message: 'Name is required' }),
-  email: z.string().email({ message: 'Invalid email address' }),
-  subject: z.string().optional().default(''),
-  message: z.string().min(1, { message: 'Message is required' }),
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: 'Name is required' })
+    .max(CONTACT_LIMITS.name),
+  email: z
+    .string()
+    .trim()
+    .email({ message: 'Invalid email address' })
+    .max(CONTACT_LIMITS.email),
+  subject: z.string().trim().max(CONTACT_LIMITS.subject).default(''),
+  message: z
+    .string()
+    .trim()
+    .min(1, { message: 'Message is required' })
+    .max(CONTACT_LIMITS.message),
 });
 
 const resend = new Resend(serverEnv.RESEND_API_KEY);
@@ -66,42 +74,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, subject, message } = result.data;
-
-    // The envelope address must stay raw — ' and & are legal in a mailbox, and
-    // escaping them would send the confirmation to an address that cannot
-    // receive it. Only the copy interpolated into the HTML body is escaped.
-    const recipient = email.trim();
-
-    const sanitizedData = {
-      name: escapeHtml(name.trim()),
-      email: escapeHtml(recipient),
-      subject: escapeHtml(subject?.trim() ?? ''),
-      message: escapeHtml(message.trim()),
-    };
-
-    // Send emails
-    await Promise.all([
-      resend.emails.send({
-        from: 'Akshay Gupta <contact@akshaygupta.live>',
-        to: [recipient],
-        subject: 'Thank you for contacting! I will reach out to you soon!',
-        html: replaceMergeFields({
-          messageString: userHtmlString,
-          mergeFields: { name: sanitizedData.name },
-        }),
-      }),
-      resend.emails.send({
-        from: 'Contact Enquiry - Akshay Gupta <contact@akshaygupta.live>',
-        to: ['contact@akshaygupta.live'],
-        cc: ['akshaygupta.live@gmail.com'],
-        subject: 'New Contact Enquiry',
-        html: replaceMergeFields({
-          messageString: leadGenHtmlString,
-          mergeFields: sanitizedData,
-        }),
-      }),
-    ]);
+    await sendContactEmails(resend.emails, result.data, (error) =>
+      logger.error('Error in sending contact auto-reply:', error)
+    );
 
     Sentry.metrics.count('contact.email.sent', 1, {
       attributes: { status: 'success' },
@@ -117,26 +92,6 @@ export async function POST(req: NextRequest) {
     Sentry.metrics.count('contact.email.sent', 1, {
       attributes: { status: 'error' },
     });
-
-    // Check for specific error types
-    if (e instanceof Error) {
-      if (e.message.includes('rate limit') || e.message.includes('429')) {
-        return NextResponse.json(
-          {
-            success: false,
-            message: 'Too many requests. Please try again later.',
-          },
-          { status: 429 }
-        );
-      }
-
-      if (e.message.includes('invalid') || e.message.includes('validation')) {
-        return NextResponse.json(
-          { success: false, message: 'Invalid request data' },
-          { status: 400 }
-        );
-      }
-    }
 
     return NextResponse.json(
       { success: false, message: 'Error in sending mail' },

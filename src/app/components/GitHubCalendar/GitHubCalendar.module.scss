@@ -27,32 +27,6 @@
       color: $px-theme-ink;
     }
   }
-
-  .loadingContainer {
-    background: $px-gray;
-    border: 1px solid rgba($px-dark, 0.1);
-
-    p {
-      color: $px-body-light;
-    }
-  }
-
-  .errorContainer {
-    background: rgba(220, 53, 69, 0.1);
-    border: 1px solid rgba(220, 53, 69, 0.3);
-    color: #dc3545;
-  }
-
-  .retryButton {
-    background: rgba(251, 191, 36, 0.1);
-    border: 1px solid rgba(251, 191, 36, 0.3);
-    color: $px-theme-ink;
-
-    &:hover {
-      background: rgba(251, 191, 36, 0.2);
-      border-color: rgba(251, 191, 36, 0.5);
-    }
-  }
 }
 
 .calendarContainer {
@@ -136,31 +110,6 @@
         stroke: rgba(251, 191, 36, 0.3);
         stroke-width: 1;
       }
-    }
-
-    // Style the legend
-    .legend {
-      margin-top: 1rem;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.8rem;
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    // Style month labels
-    .month {
-      font-size: 0.75rem;
-      font-weight: 500;
-      fill: rgba(255, 255, 255, 0.7);
-    }
-
-    // Style weekday labels
-    .wday {
-      font-size: 0.7rem;
-      font-weight: 500;
-      fill: rgba(255, 255, 255, 0.7);
     }
   }
 }

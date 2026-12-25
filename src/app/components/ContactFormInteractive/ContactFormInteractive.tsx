@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { logger } from '@/app/utils/logger';
+import { CONTACT_LIMITS } from '@/lib/contact-limits';
 
 const FIELDS = [
   {
@@ -98,6 +99,7 @@ export default function ContactFormInteractive() {
                   className='form-control'
                   type={field.type}
                   placeholder={field.placeholder}
+                  maxLength={CONTACT_LIMITS[field.name]}
                   value={values[field.name]}
                   onChange={(e) => update(field.name, e.target.value)}
                   disabled={isSending}
@@ -118,6 +120,7 @@ export default function ContactFormInteractive() {
                 className='form-control'
                 placeholder='Your message'
                 rows={5}
+                maxLength={CONTACT_LIMITS.message}
                 value={values.message}
                 onChange={(e) => update('message', e.target.value)}
                 disabled={isSending}

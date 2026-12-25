@@ -15,6 +15,20 @@
       "when": 1751796469216,
       "tag": "0001_eminent_lilith",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798186724668,
+      "tag": "0002_dedupe_blog_reactions",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798186724917,
+      "tag": "0003_unique_blog_reactions",
+      "breakpoints": true
     }
   ]
 }

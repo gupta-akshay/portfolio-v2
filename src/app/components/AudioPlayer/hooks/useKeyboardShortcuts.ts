@@ -31,6 +31,9 @@ export function useKeyboardShortcuts({
     if (!enabled) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Leave browser shortcuts such as Alt+Left (back) alone.
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+
       const target = e.target as HTMLElement;
       if (INTERACTIVE_TAGS.has(target.tagName) || target.isContentEditable)
         return;

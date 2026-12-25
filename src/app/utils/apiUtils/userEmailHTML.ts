@@ -18,7 +18,7 @@ const htmlString = `
             <tr>
               <td style="padding:40px 32px 8px 32px;">
                 <p style="margin:0; font-size:32px; line-height:1.25; font-weight:bold;">
-                  Thanks <span style="color:#f44383;">{{name}}</span> for contacting me. I will <span style="color:#f44383;">reply you ASAP.</span>
+                  Thanks for contacting me. I will <span style="color:#f44383;">reply you ASAP.</span>
                 </p>
               </td>
             </tr>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAudioUrl } from '@/app/utils/aws';
+import { getAudioDownloadUrl, getAudioUrl } from '@/app/utils/aws';
 import { getTrackPeaks } from '@/app/utils/trackPeaks';
 import { logger } from '@/app/utils/logger';
 
@@ -18,11 +18,20 @@ function isAllowedPath(path: string): boolean {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as { path?: unknown };
-    const { path } = body;
+    const body = (await request.json()) as {
+      path?: unknown;
+      download?: unknown;
+    };
+    const { path, download } = body;
 
     if (!path || !isAllowedPath(path as string)) {
       return NextResponse.json({ error: 'Invalid path' }, { status: 400 });
+    }
+
+    if (download === true) {
+      return NextResponse.json({
+        url: await getAudioDownloadUrl(path as string),
+      });
     }
 
     const url = await getAudioUrl(path as string);
