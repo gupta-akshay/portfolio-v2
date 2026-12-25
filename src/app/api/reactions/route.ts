@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { eq, and, count } from 'drizzle-orm';
+import { eq, and, count, DrizzleQueryError } from 'drizzle-orm';
 import * as Sentry from '@sentry/nextjs';
 import { db } from '../../../../db';
 import { blogReactions, anonymousUsers } from '../../../../db/schema';
@@ -21,6 +21,14 @@ function reportDuration(
       attributes: failed ? { method, error: 'true' } : { method },
     }
   );
+}
+
+// Drizzle writes the bound values, fingerprint included, into its error message.
+// Log the database's own error instead so they stay out of Sentry.
+function withoutParams(error: unknown): unknown {
+  return error instanceof DrizzleQueryError
+    ? (error.cause ?? new Error('Database query failed'))
+    : error;
 }
 
 // GET: Get reactions for a blog post
@@ -97,7 +105,7 @@ export async function GET(request: NextRequest) {
     return response;
   } catch (error) {
     failed = true;
-    logger.error('Error fetching reactions:', error);
+    logger.error('Error fetching reactions:', withoutParams(error));
     return NextResponse.json(
       { error: 'Failed to fetch reactions' },
       { status: 500 }
@@ -192,7 +200,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     failed = true;
-    logger.error('Error adding reaction:', error);
+    logger.error('Error adding reaction:', withoutParams(error));
     return NextResponse.json(
       { error: 'Failed to add reaction' },
       { status: 500 }
