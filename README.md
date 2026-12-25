@@ -67,7 +67,6 @@ Two conventions matter when adding UI:
   - table of contents (server-extracted headings, no DOM polling)
   - reading progress bar
   - reading time
-  - social sharing (custom component; no third-party share SDK)
   - emoji reactions backed by PostgreSQL
   - RSS feed at `/feed.xml`
   - draft support (`draft: true` hides posts in production)

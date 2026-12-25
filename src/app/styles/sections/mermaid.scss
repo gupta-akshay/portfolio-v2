@@ -14,6 +14,14 @@ svg[id^='mermaid-'] {
   width: 100% !important;
 }
 
+// The `pre` keeps its Prism language class, whose dark canvas and text shadow
+// make mermaid's dark-on-light theme unreadable.
+.theme-light pre.mermaid {
+  color: $px-ink-light;
+  background: transparent;
+  text-shadow: none;
+}
+
 // Dark mode (site default when `.theme-light` is absent).
 body:not(.theme-light) {
   svg[id^='mermaid-'] {

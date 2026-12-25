@@ -60,7 +60,7 @@ public/               # Static assets
 
 ### Cross-cutting infra
 
-- **Env validation**: `src/env.ts` exports a `serverEnv` zod-validated proxy (lazy — validated on first access). Import it instead of reading `process.env` on the server; reading `serverEnv.*` on the client throws. `NEXT_PUBLIC_*` vars are read as `process.env.NEXT_PUBLIC_…` literals at their use site, because that is the only form Next inlines into the client bundle. `SKIP_ENV_VALIDATION=true` bypasses (for Docker build stages). `src/lib/site-url.ts` `getSiteUrl()` is the canonical origin for metadata/feeds/sharing.
+- **Env validation**: `src/env.ts` exports a `serverEnv` zod-validated proxy (lazy — validated on first access). Import it instead of reading `process.env` on the server; reading `serverEnv.*` on the client throws. `NEXT_PUBLIC_*` vars are read as `process.env.NEXT_PUBLIC_…` literals at their use site, because that is the only form Next inlines into the client bundle. `SKIP_ENV_VALIDATION=true` bypasses (for Docker build stages). `src/lib/site-url.ts` `getSiteUrl()` is the canonical origin for metadata/feeds.
 - **Path aliases** (`tsconfig.json`): `@/*` → `src/*`, `@/content/*` → `content/*`.
 - **`exactOptionalPropertyTypes` is on.** Passing an explicitly `undefined` value to an optional prop is an error — either omit the key with a conditional spread (`...(x !== undefined && { x })`) or widen the prop to `string | undefined`.
 - **Error monitoring**: Sentry via `@sentry/nextjs`. Config in `sentry.{server,edge}.config.ts`, `src/instrumentation*.ts`, and `withSentryConfig` in `next.config.mjs` (tunnelRoute `/monitoring`). Use `src/app/utils/logger.ts` for logging. On SDK v11, logs and metrics need no opt-in flag, and the unset `dataCollection` default sends user info, cookies, headers and request bodies — what `sendDefaultPii: true` sent on v10. Set `dataCollection` in all three `Sentry.init` calls to narrow it.
@@ -102,7 +102,7 @@ Two build-level gotchas that have already caused silent breakage:
 
 ### TypeScript 7 and linting
 
-- **`typescript` is 7.x** (the native Go compiler). It ships **no JavaScript compiler API** (planned for 7.1), so do not add tools that import `typescript` programmatically (typescript-eslint, ts-morph, ts-node, TS webpack loaders). If one becomes unavoidable, give that tool `@typescript/typescript6` rather than downgrading the project.
+- **`typescript` is 7.x** (the native Go compiler). It does **not ship the classic JavaScript compiler API** (7.1 adds a new, different one under subpaths such as `typescript/sync`), so do not add tools that import `typescript` programmatically (typescript-eslint, ts-morph, ts-node, TS webpack loaders). If one becomes unavoidable, give that tool `@typescript/typescript6` rather than downgrading the project.
 - `next build` type-checks by running the project's `tsc` CLI (the Next 16.4 default), so build type errors are raw `tsc` output, not Next-formatted.
 - The `next` entry under `plugins` in `tsconfig.json` is a tsserver plugin. The TS 7 native language server does not load tsserver plugins; it only takes effect in an editor running a TS 6 language service.
 - **Lint is oxlint — there is no ESLint.** `.oxlintrc.json` (JSONC, comments allowed) carries the eslint-config-next rule set (core-web-vitals + typescript) as mapped by `@oxlint/migrate`, the React Compiler rules, oxlint's `correctness` category, and type-aware rules through `oxlint-tsgolint`. Every rule switched off has a comment saying why. Suppress with `// oxlint-disable-next-line <plugin>/<rule>`.

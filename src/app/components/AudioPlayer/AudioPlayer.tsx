@@ -220,11 +220,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
   // this only has to fetch the URL and hand it over.
   useEffect(() => {
     const track = currentTrackIndex === null ? null : tracks[currentTrackIndex];
-    if (!track) {
-      setCurrentUrl(null);
-      setCurrentPeaks(null);
-      return;
-    }
+    if (!track) return;
 
     // A track restored from localStorage is queued up, not started; anything
     // else means the listener asked for this track and expects it to play.

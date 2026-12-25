@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Layout from '@/app/components/Layout';
 import EmojiReactions from '@/app/components/EmojiReactions/EmojiReactions';
-import SocialShare from '@/app/components/SocialShare/SocialShare';
 import ReadingProgressBar from '@/app/components/ReadingProgressBar/ReadingProgressBar';
 import MermaidRenderer from '@/app/components/MermaidRenderer/MermaidRenderer';
 import TableOfContentsMDX from './TableOfContentsMDX';
@@ -92,11 +91,6 @@ const SingleBlogPage = async ({ params }: SingleBlogPageProps) => {
       <ReadingProgressBar />
       <MermaidRenderer />
       <TableOfContentsMDX headings={headings} />
-      <SocialShare
-        url={`${siteUrl}/blog/${slug}`}
-        title={metadata.title}
-        description={metadata.excerpt || metadata.title}
-      />
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
