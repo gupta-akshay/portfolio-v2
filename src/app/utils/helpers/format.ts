@@ -27,7 +27,10 @@ export const formatDate = (dateString: string): string => {
   }
 
   const day: string = date.getUTCDate().toString().padStart(2, '0');
-  const month: string = date.toLocaleString('en-US', { month: 'short' });
+  const month: string = date.toLocaleString('en-US', {
+    month: 'short',
+    timeZone: 'UTC',
+  });
   const year: number = date.getUTCFullYear();
 
   return `${day}/${month}/${year}`;
@@ -47,6 +50,7 @@ export const formatDateRange = (
   const startStr = start.toLocaleString('en-US', {
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   });
 
   if (!endDate) {
@@ -57,6 +61,7 @@ export const formatDateRange = (
   const endStr = end.toLocaleString('en-US', {
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   });
   return `${startStr} - ${endStr}`;
 };
