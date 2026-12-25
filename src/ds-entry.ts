@@ -30,7 +30,6 @@ export { default as ReadingProgressBar } from './app/components/ReadingProgressB
 export { default as RouteError } from './app/components/RouteError/RouteError';
 export { default as Skills } from './app/components/Skills/Skills';
 export { default as SocialBar } from './app/components/SocialBar/SocialBar';
-export { default as SocialShare } from './app/components/SocialShare/SocialShare';
 
 // Providers — previews and generated designs wrap in these.
 export { ThemeProvider } from './app/context/ThemeContext';

@@ -1,5 +1,5 @@
 /**
- * Canonical origin for metadata, feeds, JSON-LD, and sharing URLs.
+ * Canonical origin for metadata, feeds, and JSON-LD.
  * Set NEXT_PUBLIC_SITE_URL on the host (e.g. https://www.akshaygupta.live) so
  * og:url, canonical, and metadataBase match how visitors share links.
  */
