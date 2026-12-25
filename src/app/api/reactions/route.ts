@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createHash } from 'crypto';
 import { eq, and, count } from 'drizzle-orm';
 import * as Sentry from '@sentry/nextjs';
 import { db } from '../../../../db';
 import { blogReactions, anonymousUsers } from '../../../../db/schema';
 import { logger } from '@/app/utils/logger';
-import { rateLimit, getClientIp } from '@/app/utils/ratelimit';
+import { rateLimit } from '@/app/utils/ratelimit';
 import { getBlogBySlug } from '@/lib/mdx';
 import { reactionSchema } from './schema';
 
@@ -22,10 +21,6 @@ function reportDuration(
       attributes: failed ? { method, error: 'true' } : { method },
     }
   );
-}
-
-function hashIP(ip: string): string {
-  return createHash('sha256').update(ip).digest('hex');
 }
 
 // GET: Get reactions for a blog post
@@ -139,14 +134,11 @@ export async function POST(request: NextRequest) {
     }
     const { blogSlug, emoji, fingerprint } = parsed.data;
 
-    const ipHash = hashIP(getClientIp(request));
-    const userAgent = request.headers.get('user-agent') || '';
-
     // Find or create the anonymous user in one statement, so two first-time
     // requests cannot race each other on the unique fingerprint.
     const [user] = await db
       .insert(anonymousUsers)
-      .values({ fingerprint, ipHash, userAgent })
+      .values({ fingerprint })
       .onConflictDoUpdate({
         target: anonymousUsers.fingerprint,
         set: { lastSeen: new Date() },

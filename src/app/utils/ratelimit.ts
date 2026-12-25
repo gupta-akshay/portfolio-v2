@@ -29,11 +29,9 @@ interface Options {
 interface RateLimitResult {
   ok: boolean;
   retryAfterSec: number;
-  remaining: number;
-  limit: number;
 }
 
-export function getClientIp(req: NextRequest): string {
+function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return forwarded || req.headers.get('x-real-ip')?.trim() || '127.0.0.1';
 }
@@ -51,23 +49,16 @@ export function rateLimit(
 
   if (!existing || existing.resetAt <= now) {
     store.set(key, { count: 1, resetAt: now + windowMs });
-    return { ok: true, retryAfterSec: 0, remaining: limit - 1, limit };
+    return { ok: true, retryAfterSec: 0 };
   }
 
   if (existing.count >= limit) {
     return {
       ok: false,
       retryAfterSec: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
-      remaining: 0,
-      limit,
     };
   }
 
   existing.count += 1;
-  return {
-    ok: true,
-    retryAfterSec: 0,
-    remaining: limit - existing.count,
-    limit,
-  };
+  return { ok: true, retryAfterSec: 0 };
 }
