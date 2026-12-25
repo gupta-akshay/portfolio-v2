@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "blog_reactions_slug_user_emoji_unique" ON "blog_reactions" USING btree ("blogSlug","user_id","emoji");
