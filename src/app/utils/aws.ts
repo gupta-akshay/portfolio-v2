@@ -29,7 +29,7 @@ const BUCKET_NAME = serverEnv.AWS_BUCKET_NAME;
 const parseTrackMetadata = (fileKey: string) => {
   const fileName = fileKey.split('/').pop() || '';
   const cleanFileName = fileName.replace(/\.(mp3|wav)$/, '');
-  const matches = cleanFileName.match(/\[(.*?)\]/g) || [];
+  const matches = cleanFileName.match(/\[[^[\]]*\]/g) || [];
   const parts = matches.map((m) => m.slice(1, -1));
 
   return {
