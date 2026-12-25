@@ -12,8 +12,8 @@ export const homeContent = {
 export const aboutContent = {
   heading: 'Engineering Leadership with Product Focus',
   paragraphs: [
-    'I am a Senior Staff Engineer with {years}+ years of experience building web platforms and internal systems. I work across architecture, delivery, and mentoring to help teams ship faster without compromising quality.',
-    'My strengths include scalable front-end architecture, robust backend services, and turning ambiguous requirements into practical roadmaps. Outside work, I produce music and stay active in developer communities.',
+    'I am a Senior Staff Engineer with {years}+ years of experience building scalable backend, platform, and AI-enabled systems on GCP. I work across architecture, delivery, and mentoring to help teams ship faster without compromising quality.',
+    'My strengths include PostgreSQL performance tuning, distributed messaging, zero-downtime migrations, and cloud cost optimization. Outside work, I produce music and stay active in developer communities.',
   ],
   skillsIntro:
     "I love building websites and apps from start to finish! Over the years, I've learned to use many different tools to create amazing things on the internet.",
