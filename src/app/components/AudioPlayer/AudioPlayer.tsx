@@ -288,6 +288,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
           audioRef.current?.load();
           setCurrentUrl(null);
           setCurrentPeaks(null);
+          setDuration(0);
           setIsLoading(false);
           setIsMetadataLoaded(true);
           showToast('Could not load track — press play to retry');

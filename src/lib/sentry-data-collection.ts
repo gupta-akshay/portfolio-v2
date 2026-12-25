@@ -10,6 +10,8 @@ export const dataCollection = {
   // The other headers include the visitor's IP (x-forwarded-for).
   httpHeaders: { allow: ['user-agent'] },
   httpBodies: [],
+  // Identifies a browser across visits (GET /api/reactions).
+  urlQueryParams: { deny: ['fingerprint'] },
   databaseQueryData: false,
   // Local variables in a failing request can hold the submitted form.
   stackFrameVariables: false,
