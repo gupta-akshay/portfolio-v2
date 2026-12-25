@@ -22,8 +22,7 @@ function isUiAsset(file) {
     name.includes('logo') ||
     name.includes('author') ||
     name.includes('avatar') ||
-    name.includes('peoplegrove') ||
-    name.includes('email-header')
+    name.includes('peoplegrove')
   );
 }
 
