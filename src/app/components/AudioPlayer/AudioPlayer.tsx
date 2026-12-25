@@ -101,7 +101,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     reorderQueue,
     toggleShuffle,
     toggleQueueVisibility,
-    replaceQueue,
+    queueFrom,
     advanceQueue,
     getNextTrackIndex,
     getPreviousTrackIndex,
@@ -203,6 +203,12 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       return;
     }
 
+    // The track's URL failed to load, so request it again and play.
+    if (currentTrack && !currentUrl && !isLoading) {
+      setUrlRefreshes((count) => count + 1);
+      return;
+    }
+
     playAttemptInProgressRef.current = true;
 
     try {
@@ -276,8 +282,16 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       } catch (error) {
         logger.error('Error setting up track:', error);
         if (!cancelled) {
+          // Unload the previous track, or play would resume it under this
+          // track's title.
+          audioRef.current?.removeAttribute('src');
+          audioRef.current?.load();
+          setCurrentUrl(null);
+          setCurrentPeaks(null);
+          setDuration(0);
           setIsLoading(false);
           setIsMetadataLoaded(true);
+          showToast('Could not load track — press play to retry');
         }
       }
     };
@@ -304,9 +318,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       });
     }
     setCurrentTrackIndex(index);
-
-    // Queue every track after the selected one
-    if (tracks.length > index + 1) replaceQueue(tracks.slice(index + 1));
+    queueFrom(index);
   };
 
   const handleDownload = async (index: number) => {
@@ -349,7 +361,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     Sentry.metrics.count('audio.shuffle.toggle', 1, {
       attributes: { enabled: String(next) },
     });
-    toggleShuffle();
+    toggleShuffle(currentTrackIndex);
   };
 
   // Global keyboard shortcuts (active when a track is loaded)

@@ -86,7 +86,7 @@
     background: $px-white;
   }
 
-  .articleTitle h2 {
+  .articleTitle h1 {
     color: $px-dark;
   }
 
@@ -222,8 +222,9 @@
     }
   }
 
-  h2 {
+  h1 {
     color: $px-white;
+    font-size: 1.5rem;
     font-weight: 600;
 
     @include text-3d-shadow(2px, 1px);

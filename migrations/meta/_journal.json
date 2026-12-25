@@ -29,6 +29,13 @@
       "when": 1798186724917,
       "tag": "0003_unique_blog_reactions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798189361483,
+      "tag": "0004_drop_unused_visitor_columns",
+      "breakpoints": true
     }
   ]
 }
