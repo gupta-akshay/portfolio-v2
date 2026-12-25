@@ -45,9 +45,18 @@ export const useQueueManager = (tracks: Track[]) => {
     });
   };
 
-  // Toggle shuffle mode
-  const toggleShuffle = () => {
-    if (!isShuffleActive) setQueue(shuffled);
+  // Toggle shuffle mode. An empty queue (after a reload or a shared link) would
+  // leave nothing to shuffle, so fill it with every other track.
+  const toggleShuffle = (currentIndex: number | null) => {
+    if (!isShuffleActive) {
+      setQueue((current) =>
+        shuffled(
+          current.length > 0
+            ? current
+            : tracks.filter((_, i) => i !== currentIndex)
+        )
+      );
+    }
     setIsShuffleActive(!isShuffleActive);
   };
 
@@ -56,9 +65,14 @@ export const useQueueManager = (tracks: Track[]) => {
     setIsQueueVisible((prev) => !prev);
   };
 
-  // Replace the whole queue, honouring shuffle
-  const replaceQueue = (next: Track[]) => {
-    setQueue(isShuffleActive ? shuffled(next) : next);
+  // Rebuild the queue around a picked track: the tracks after it, or every
+  // other track in random order when shuffling
+  const queueFrom = (index: number) => {
+    setQueue(
+      isShuffleActive
+        ? shuffled(tracks.filter((_, i) => i !== index))
+        : tracks.slice(index + 1)
+    );
   };
 
   const advanceQueue = (count: number) => {
@@ -102,7 +116,7 @@ export const useQueueManager = (tracks: Track[]) => {
     reorderQueue,
     toggleShuffle,
     toggleQueueVisibility,
-    replaceQueue,
+    queueFrom,
     advanceQueue,
     getNextTrackIndex,
     getPreviousTrackIndex,
