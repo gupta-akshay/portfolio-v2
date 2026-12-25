@@ -83,6 +83,9 @@
 }
 
 .error {
+  // Wrap to the bar's width; a wider line would shift the buttons sideways.
+  width: 0;
+  min-width: 100%;
   margin: 0 0 8px;
   padding: 6px 12px;
   background: $px-theme;

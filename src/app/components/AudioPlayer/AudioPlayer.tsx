@@ -83,7 +83,6 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     duration,
     setDuration,
     currentTrack,
-    handlePlayPause: baseHandlePlayPause,
     seekTo,
     handleVolumeChange,
     toggleMute,
@@ -144,17 +143,27 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     savePrefs({ trackId: currentTrackId, volume });
   }, [currentTrackId, volume]);
 
-  // Every move to another track goes through here. Setting the same index again
-  // would change nothing, so a track that follows itself is restarted by hand.
+  const playCurrentTrack = () => {
+    if (currentUrl) {
+      // Playing now; a later pause must not be undone by handleCanPlay.
+      shouldAutoPlayRef.current = false;
+      audioRef.current?.play().catch(logPlayError);
+    } else if (isLoading) {
+      shouldAutoPlayRef.current = true;
+    } else {
+      // The track failed to load, so request it again and play.
+      setUrlRefreshes((count) => count + 1);
+    }
+  };
+
+  // Setting the same index again would change nothing, so a track that follows
+  // itself is restarted by hand.
   const goToTrack = (index: number) => {
     if (index !== currentTrackIndex) {
       setCurrentTrackIndex(index);
-    } else if (currentUrl) {
+    } else {
       seekTo(0);
-      // While loading, handleCanPlay starts it.
-      if (!isLoading) void audioRef.current?.play().catch(logPlayError);
-    } else if (!isLoading) {
-      setUrlRefreshes((count) => count + 1);
+      playCurrentTrack();
     }
   };
 
@@ -198,29 +207,24 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     handlePrevious();
   };
 
-  // Enhanced play/pause handler with safety checks
   const handlePlayPause = () => {
     if (playAttemptInProgressRef.current) {
       return;
     }
 
-    // The track's URL failed to load, so request it again and play.
-    if (currentTrack && !currentUrl && !isLoading) {
-      setUrlRefreshes((count) => count + 1);
-      return;
-    }
-
+    // Ignore rapid toggling
     playAttemptInProgressRef.current = true;
+    setTimeout(() => {
+      playAttemptInProgressRef.current = false;
+    }, 300);
 
-    try {
-      void baseHandlePlayPause();
-    } catch (error) {
-      logger.error('Error in handlePlayPause:', error);
-    } finally {
-      // Reset the flag after a short delay to prevent rapid toggling
-      setTimeout(() => {
-        playAttemptInProgressRef.current = false;
-      }, 300);
+    // Ask the element: while it buffers it is still playing, so a click means
+    // pause.
+    if (audioRef.current?.paused === false) {
+      shouldAutoPlayRef.current = false;
+      audioRef.current.pause();
+    } else {
+      playCurrentTrack();
     }
   };
 
@@ -248,15 +252,19 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     }
   };
 
-  // Unload the audio, or play would resume the previous track under this one's
-  // title. With no URL left, pressing play requests a new one.
-  const handleLoadFailure = () => {
+  // Left attached, the previous track would play, or report its events, under
+  // the next one's title.
+  const unloadAudio = () => {
     audioRef.current?.removeAttribute('src');
     audioRef.current?.load();
     setCurrentUrl(null);
+    setIsPlaying(false);
+  };
+
+  const handleLoadFailure = () => {
+    unloadAudio();
     setCurrentPeaks(null);
     setDuration(0);
-    setIsPlaying(false);
     setIsLoading(false);
     setIsMetadataLoaded(true);
     showToast('Could not load track — press play to retry');
@@ -282,10 +290,9 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     let cancelled = false;
 
     const loadTrack = async () => {
-      audioRef.current?.pause();
+      unloadAudio();
       setIsLoading(true);
       setIsMetadataLoaded(false);
-      setIsPlaying(false);
 
       try {
         const { url, peaks } = await fetchTrackUrl(track.path);
@@ -443,13 +450,15 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
   };
 
   const handleEnded = () => {
-    shouldAutoPlayRef.current = true;
     handleNext();
   };
 
   const handleError = (e: React.SyntheticEvent<HTMLAudioElement>) => {
     if (!currentTrackId) return;
-    resumeAtRef.current = { trackId: currentTrackId, time: currentTime };
+    // Keep a position still waiting from an earlier failure; this one is at 0.
+    if (resumeAtRef.current?.trackId !== currentTrackId) {
+      resumeAtRef.current = { trackId: currentTrackId, time: currentTime };
+    }
 
     // An expired URL is replaced and playback picks up where it stopped. Any
     // other failure would only repeat, so the listener decides when to retry.

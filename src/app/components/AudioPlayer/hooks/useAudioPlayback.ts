@@ -45,32 +45,6 @@ export const useAudioPlayback = (
     }
   }, [currentTrackIndex, audioRef]);
 
-  const handlePlayPause = async () => {
-    if (!audioRef.current || !currentTrack) {
-      logger.warn('Audio element or current track is missing');
-      return;
-    }
-
-    const audio = audioRef.current;
-
-    try {
-      audio.volume = volume;
-
-      // Ask the element: while it buffers it is still playing, so a click
-      // means pause.
-      if (!audio.paused) {
-        audio.pause();
-      } else {
-        // play() resolves once the browser has buffered enough to start, and
-        // rejects if the source fails — no readiness handshake needed here.
-        await audio.play();
-      }
-    } catch (error) {
-      logPlayError(error);
-      setIsPlaying(false);
-    }
-  };
-
   /** Seek to an absolute time in seconds (waveform scrub, keyboard slider). */
   const seekTo = (time: number) => {
     if (!Number.isFinite(time)) return;
@@ -109,7 +83,6 @@ export const useAudioPlayback = (
     duration,
     setDuration,
     currentTrack,
-    handlePlayPause,
     seekTo,
     handleVolumeChange,
     toggleMute,

@@ -66,7 +66,7 @@ const nextConfig = {
               "form-action 'self'",
               "frame-ancestors 'none'",
               "frame-src 'self' https://www.google.com https://vercel.live",
-              "connect-src 'self' https://*.s3.amazonaws.com https://*.s3.ap-south-1.amazonaws.com https://*.cloudfront.net https://*.clarity.ms https://*.google-analytics.com https://www.googletagmanager.com https://github-contributions-api.jogruber.de https://vercel.live wss://ws-us3.pusher.com https://*.ingest.sentry.io https://cloudflareinsights.com https://static.cloudflareinsights.com",
+              "connect-src 'self' https://*.s3.amazonaws.com https://*.s3.ap-south-1.amazonaws.com https://*.cloudfront.net https://*.clarity.ms https://*.google-analytics.com https://*.google.com https://www.googletagmanager.com https://github-contributions-api.jogruber.de https://vercel.live wss://ws-us3.pusher.com https://*.ingest.sentry.io https://cloudflareinsights.com https://static.cloudflareinsights.com",
               "media-src 'self' blob: https://*.s3.amazonaws.com https://*.s3.ap-south-1.amazonaws.com https://*.cloudfront.net",
               'upgrade-insecure-requests',
             ].join('; '),
@@ -141,4 +141,6 @@ export default withSentryConfig(withMDX(nextConfig), {
   // Note: Check that the configured route will not match with your Next.js middleware, otherwise reporting of client-
   // side errors will fail.
   tunnelRoute: '/monitoring',
+
+  bundleSizeOptimizations: { excludeDebugStatements: true },
 });
