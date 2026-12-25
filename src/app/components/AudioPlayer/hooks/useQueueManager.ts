@@ -87,7 +87,8 @@ export const useQueueManager = (tracks: Track[]) => {
     const nextTrack = queue[0];
     if (nextTrack) {
       advanceQueue(1);
-      return tracks.findIndex((track) => track.id === nextTrack.id);
+      const index = tracks.findIndex((track) => track.id === nextTrack.id);
+      return index === -1 ? null : index;
     }
 
     return currentIndex + 1 < tracks.length ? currentIndex + 1 : null;

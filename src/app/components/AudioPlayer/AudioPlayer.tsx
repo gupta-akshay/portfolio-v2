@@ -162,6 +162,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     if (index !== currentTrackIndex) {
       setCurrentTrackIndex(index);
     } else {
+      resumeAtRef.current = null;
       seekTo(0);
       playCurrentTrack();
     }
@@ -258,13 +259,14 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     audioRef.current?.removeAttribute('src');
     audioRef.current?.load();
     setCurrentUrl(null);
+    setCurrentPeaks(null);
+    // Also turns seeking off, or a seek made now would move the next track.
+    setDuration(0);
     setIsPlaying(false);
   };
 
   const handleLoadFailure = () => {
     unloadAudio();
-    setCurrentPeaks(null);
-    setDuration(0);
     setIsLoading(false);
     setIsMetadataLoaded(true);
     showToast('Could not load track — press play to retry');
@@ -274,7 +276,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
   // <audio> element's own loadedmetadata / canplay / error events below, so
   // this only has to fetch the URL and hand it over.
   useEffect(() => {
-    const track = currentTrackIndex === null ? null : tracks[currentTrackIndex];
+    const track = currentTrack;
     if (!track) return;
 
     // A track restored from localStorage, or reloaded while paused, is queued
@@ -311,8 +313,10 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     return () => {
       cancelled = true;
     };
+    // By id: refreshing the page data passes new track objects, and that must not
+    // restart the song.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [currentTrackIndex, tracks, urlRefreshes]);
+  }, [currentTrackId, urlRefreshes]);
 
   const handleTrackSelect = (index: number) => {
     // Selecting the track that is already loaded toggles playback instead of
