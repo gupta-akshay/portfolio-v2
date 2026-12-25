@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { Track } from '@/app/types';
 
+/** Fisher-Yates shuffle, returning a new array. */
+const shuffled = (tracks: Track[]): Track[] => {
+  const result = [...tracks];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j]!, result[i]!];
+  }
+  return result;
+};
+
 export const useQueueManager = (tracks: Track[]) => {
   const [queue, setQueue] = useState<Track[]>([]);
   const [isShuffleActive, setIsShuffleActive] = useState(false);
@@ -37,29 +47,8 @@ export const useQueueManager = (tracks: Track[]) => {
 
   // Toggle shuffle mode
   const toggleShuffle = () => {
-    setIsShuffleActive((prev) => {
-      const newShuffleState = !prev;
-
-      if (newShuffleState) {
-        setQueue((prevQueue) => {
-          if (prevQueue.length <= 1) return prevQueue;
-
-          const newQueue = [...prevQueue];
-          // Fisher-Yates shuffle
-          for (let i = newQueue.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const itemI = newQueue[i];
-            const itemJ = newQueue[j];
-            if (itemI && itemJ) {
-              [newQueue[i], newQueue[j]] = [itemJ, itemI];
-            }
-          }
-          return newQueue;
-        });
-      }
-
-      return newShuffleState;
-    });
+    if (!isShuffleActive) setQueue(shuffled);
+    setIsShuffleActive(!isShuffleActive);
   };
 
   // Toggle queue visibility
@@ -67,9 +56,9 @@ export const useQueueManager = (tracks: Track[]) => {
     setIsQueueVisible((prev) => !prev);
   };
 
-  // Clear the queue
-  const clearQueue = () => {
-    setQueue([]);
+  // Replace the whole queue, honouring shuffle
+  const replaceQueue = (next: Track[]) => {
+    setQueue(isShuffleActive ? shuffled(next) : next);
   };
 
   const advanceQueue = (count: number) => {
@@ -113,7 +102,7 @@ export const useQueueManager = (tracks: Track[]) => {
     reorderQueue,
     toggleShuffle,
     toggleQueueVisibility,
-    clearQueue,
+    replaceQueue,
     advanceQueue,
     getNextTrackIndex,
     getPreviousTrackIndex,

@@ -14,23 +14,43 @@ import styles from './AudioPlayer.module.scss';
 const PREFS_KEY = 'audioPlayerPrefs';
 /** Pressing previous past this point restarts the track instead of going back */
 const RESTART_THRESHOLD_SECONDS = 3;
+/** Signed URLs last an hour (see utils/aws.ts); past this an error means expiry */
+const URL_LIFETIME_MS = 59 * 60 * 1000;
 
-function loadPrefs(): { trackIndex: number | null; volume: number } {
+interface Prefs {
+  /** Track id rather than list position: new uploads shift the positions */
+  trackId: string | null;
+  volume: number;
+}
+
+const DEFAULT_PREFS: Prefs = { trackId: null, volume: 0.7 };
+
+function loadPrefs(): Prefs {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (!raw) return { trackIndex: null, volume: 0.7 };
-    return JSON.parse(raw);
+    return raw ? { ...DEFAULT_PREFS, ...JSON.parse(raw) } : DEFAULT_PREFS;
   } catch {
-    return { trackIndex: null, volume: 0.7 };
+    return DEFAULT_PREFS;
   }
 }
 
-function savePrefs(trackIndex: number | null, volume: number) {
+function savePrefs(prefs: Prefs) {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ trackIndex, volume }));
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   } catch {
     // localStorage unavailable (private browsing etc.)
   }
+}
+
+/** Get a signed URL for a track; `download` returns one that saves the file. */
+async function fetchTrackUrl(path: string, download = false) {
+  const response = await fetch('/api/music/url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path, download }),
+  });
+  if (!response.ok) throw new Error('Failed to get audio URL');
+  return (await response.json()) as { url: string; peaks?: string };
 }
 
 const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
@@ -43,6 +63,10 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
   const shouldAutoPlayRef = useRef(false);
   const playAttemptInProgressRef = useRef(false);
   const restoringFromStorageRef = useRef(false);
+  const urlFetchedAtRef = useRef(0);
+  /** Where to pick up again after an expired URL is replaced */
+  const resumeAtRef = useRef<{ trackId: string; time: number } | null>(null);
+  const [urlRefreshes, setUrlRefreshes] = useState(0);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
@@ -77,7 +101,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     reorderQueue,
     toggleShuffle,
     toggleQueueVisibility,
-    clearQueue,
+    replaceQueue,
     advanceQueue,
     getNextTrackIndex,
     getPreviousTrackIndex,
@@ -105,21 +129,23 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
-  // Restore persisted track index once tracks are available
+  // Restore persisted track once tracks are available
   useEffect(() => {
     if (tracks.length === 0 || currentTrackIndex !== null) return;
-    const prefs = loadPrefs();
-    if (prefs.trackIndex !== null && prefs.trackIndex < tracks.length) {
+    const { trackId } = loadPrefs();
+    const index = tracks.findIndex((track) => track.id === trackId);
+    if (index !== -1) {
       restoringFromStorageRef.current = true;
-      setCurrentTrackIndex(prefs.trackIndex);
+      setCurrentTrackIndex(index);
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [tracks.length]);
 
-  // Persist volume + track index whenever they change
+  // Persist volume + track whenever they change
+  const currentTrackId = currentTrack?.id ?? null;
   useEffect(() => {
-    savePrefs(currentTrackIndex, volume);
-  }, [currentTrackIndex, volume]);
+    savePrefs({ trackId: currentTrackId, volume });
+  }, [currentTrackId, volume]);
 
   // Enhanced next/previous handlers that use queue management.
   // These are intentionally metric-free — handleEnded calls handleNext for
@@ -222,8 +248,9 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     const track = currentTrackIndex === null ? null : tracks[currentTrackIndex];
     if (!track) return;
 
-    // A track restored from localStorage is queued up, not started; anything
-    // else means the listener asked for this track and expects it to play.
+    // A track restored from localStorage, or reloaded while paused, is queued
+    // up, not started; anything else means the listener asked for this track
+    // and expects it to play.
     if (restoringFromStorageRef.current) {
       shouldAutoPlayRef.current = false;
       restoringFromStorageRef.current = false;
@@ -240,19 +267,10 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       setIsPlaying(false);
 
       try {
-        const response = await fetch('/api/music/url', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ path: track.path }),
-        });
-        if (!response.ok) throw new Error('Failed to get audio URL');
-
-        const { url, peaks } = (await response.json()) as {
-          url: string;
-          peaks?: string;
-        };
+        const { url, peaks } = await fetchTrackUrl(track.path);
         if (cancelled) return;
 
+        urlFetchedAtRef.current = Date.now();
         setCurrentUrl(url);
         setCurrentPeaks(peaks ?? null);
       } catch (error) {
@@ -269,7 +287,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       cancelled = true;
     };
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [currentTrackIndex, tracks]);
+  }, [currentTrackIndex, tracks, urlRefreshes]);
 
   const handleTrackSelect = (index: number) => {
     // Selecting the track that is already loaded toggles playback instead of
@@ -287,30 +305,8 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     }
     setCurrentTrackIndex(index);
 
-    // Add all tracks after the selected track to the queue
-    if (tracks.length > index + 1) {
-      const tracksToAdd = tracks.slice(index + 1);
-
-      clearQueue();
-
-      // Use setTimeout to ensure the queue is cleared before adding new tracks
-      setTimeout(() => {
-        for (let i = 0; i < tracksToAdd.length; i++) {
-          addToQueue(tracksToAdd[i]!);
-        }
-      }, 0);
-    }
-  };
-
-  const triggerDownload = (url: string, track: Track) => {
-    const downloadLink = document.createElement('a');
-    downloadLink.href = url;
-    downloadLink.target = '_blank';
-    downloadLink.download = `${track.title || track.name || 'track'}.mp3`;
-
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
-    document.body.removeChild(downloadLink);
+    // Queue every track after the selected one
+    if (tracks.length > index + 1) replaceQueue(tracks.slice(index + 1));
   };
 
   const handleDownload = async (index: number) => {
@@ -321,21 +317,11 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       attributes: { track_id: track.id, track_name: track.name },
     });
 
-    // The loaded track already has a signed URL; anything else needs one.
-    if (index === currentTrackIndex && currentUrl) {
-      triggerDownload(currentUrl, track);
-      return;
-    }
-
     try {
-      const response = await fetch('/api/music/url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: track.path }),
-      });
-      if (!response.ok) throw new Error('Failed to get audio URL');
-      const { url } = (await response.json()) as { url: string };
-      triggerDownload(url, track);
+      const { url } = await fetchTrackUrl(track.path, true);
+      // The response is an attachment, so this saves the file without leaving
+      // the page.
+      window.location.assign(url);
     } catch (error) {
       logger.error('Error downloading track:', error);
       showToast('Download failed — please try again');
@@ -405,6 +391,12 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     const audio = e.target as HTMLAudioElement;
     setDuration(audio.duration);
     setIsMetadataLoaded(true);
+
+    const resumeAt = resumeAtRef.current;
+    resumeAtRef.current = null;
+    if (resumeAt && resumeAt.trackId === currentTrackId) {
+      audio.currentTime = resumeAt.time;
+    }
   };
 
   const handleTimeUpdate = (e: React.SyntheticEvent<HTMLAudioElement>) => {
@@ -415,8 +407,6 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    // Ensure audio is properly configured for Safari
-    audio.muted = false;
     setIsLoading(false);
 
     if (shouldAutoPlayRef.current) {
@@ -441,8 +431,19 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     handleNext();
   };
 
-  const handleError = () => {
+  const handleError = (e: React.SyntheticEvent<HTMLAudioElement>) => {
     setIsLoading(false);
+
+    // An expired URL is replaced and playback picks up where it stopped. Any
+    // other failure would only repeat, so it is left alone.
+    if (
+      currentTrackId &&
+      Date.now() - urlFetchedAtRef.current > URL_LIFETIME_MS
+    ) {
+      resumeAtRef.current = { trackId: currentTrackId, time: currentTime };
+      restoringFromStorageRef.current = e.currentTarget.paused;
+      setUrlRefreshes((count) => count + 1);
+    }
   };
 
   const handleWaiting = () => {
