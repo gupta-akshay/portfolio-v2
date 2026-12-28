@@ -1,7 +1,10 @@
+import JobQueue from '@/app/components/JobQueue/JobQueueLazy';
+
 export const metadata = {
     title: 'Building a PostgreSQL Job Queue with FOR UPDATE SKIP LOCKED',
     slug: 'postgresql-skip-locked-job-queue-workers',
     publishedAt: '2026-08-08',
+    modifiedAt: '2026-12-28',
     categories: ['postgres', 'database', 'backend', 'performance'],
     coverImage: '/images/blog/postgresql-skip-locked-job-queue-workers.webp',
     coverImageAlt: 'Several workers claiming separate jobs from a PostgreSQL queue while bypassing locked rows',
@@ -9,7 +12,7 @@ export const metadata = {
         name: 'Akshay Gupta',
         avatar: '/images/blog-author.webp'
     },
-    excerpt: 'Build a concurrent PostgreSQL job queue with FOR UPDATE SKIP LOCKED, short claim transactions, leases, guarded completion, retries, and practical observability.'
+    excerpt: 'Build a concurrent PostgreSQL job queue with FOR UPDATE SKIP LOCKED. Break a simulated one first, then cover short claim transactions, leases, guarded completion, retries, and observability.'
 }
 
 Many backend systems eventually need work to happen outside the request that created it: send an email, resize a file, refresh a search index, call a partner API, or generate an embedding.
@@ -21,6 +24,21 @@ PostgreSQL provides a building block for that problem: `FOR UPDATE SKIP LOCKED`.
 This article develops a practical design around it. The focus is not only the claim query, but also the transaction boundary, crash recovery, retries, idempotency, indexing, and the limits of the pattern.
 
 > The SQL and behavior in this article were checked against PostgreSQL 18, the current supported major version on August 8, 2026. PostgreSQL 19 was still in beta on that date. Verify details against the documentation for the major version you operate.
+
+## Break one first
+
+Here are a few workers pulling twelve jobs from one table. Switch between three ways of claiming a job, change the number of workers, then kill one while it is busy.
+
+<JobQueue />
+
+A few things to look for:
+
+- **No lock:** every worker starts by running job 1.
+- **`FOR UPDATE`:** nothing runs twice, but claims happen one at a time. With six workers, A finishes job 1 and still has to wait before it can record the result. Each worker in line locks the newest version of that row before it finds the job is taken, and keeps that lock until it commits.
+- **`SKIP LOCKED`:** all the workers get going at once, each with its own job.
+- **Killing a worker:** its job stays `running`, because the claim was already committed. [Recovering it](#recover-work-after-a-worker-disappears) is a separate part of the design.
+
+In this figure, workers commit the claim before they start the job, as the rest of this article recommends. If a worker held the transaction open while it worked, killing it would undo the claim at once, but every lock would last as long as the job.
 
 ## The concurrency problem in one query
 

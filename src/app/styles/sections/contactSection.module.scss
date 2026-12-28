@@ -29,6 +29,24 @@
     letter-spacing: $track-display;
     line-height: 1.5;
     overflow-wrap: anywhere;
+
+    > a {
+      @include down-sm {
+        display: block;
+        padding-block: 9px;
+      }
+    }
+
+    // Keeps that extra room between the addresses, not around them
+    @include down-sm {
+      dt + &:has(> a) {
+        margin-top: -9px;
+      }
+
+      &:has(> a):last-child {
+        margin-bottom: -9px;
+      }
+    }
   }
 }
 

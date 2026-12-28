@@ -58,7 +58,7 @@ export default function BlogFilter({
           aria-expanded={expanded}
           onClick={() => setExpanded((on) => !on)}
         >
-          {expanded ? 'Show fewer' : `+${hidden} more`}
+          {expanded ? 'Fewer' : 'More'}
         </button>
       )}
       {selected.length > 0 && (

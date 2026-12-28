@@ -8,5 +8,11 @@
 
   @include down-sm {
     margin-bottom: 24px;
+
+    // Two rows, so the first post shows without scrolling
+    &:not(:has([aria-expanded='true']))
+      > [aria-pressed='false']:nth-child(n + 5) {
+      display: none;
+    }
   }
 }

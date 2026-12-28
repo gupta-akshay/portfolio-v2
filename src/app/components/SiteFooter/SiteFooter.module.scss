@@ -65,6 +65,13 @@
   gap: 20px 32px;
   flex-wrap: wrap;
   padding-block: 24px;
+
+  // Where the contact page is one column, its own links are right above these
+  @include down-md {
+    :global(body:has(#contact)) & > nav {
+      display: none;
+    }
+  }
 }
 
 .meta {
@@ -77,6 +84,7 @@
 
   a {
     // 44px tall to tap
+    min-width: 44px;
     padding-block: 12px;
     text-decoration: underline;
     text-underline-offset: 0.2em;

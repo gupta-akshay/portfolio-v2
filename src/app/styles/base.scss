@@ -41,6 +41,9 @@
   }
 
   a {
+    // 44px tall to tap, without moving anything
+    margin-block: -12px;
+    padding-block: 12px;
     font-family: $px-font-mono;
     font-size: $fs-meta;
     font-weight: $fw-bold;
@@ -122,7 +125,7 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 8px var(--chip-pad, 16px);
   background: var(--card);
   border: $bd-thin solid var(--ink);
   color: var(--ink);

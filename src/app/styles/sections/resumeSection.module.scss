@@ -21,6 +21,16 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+
+  @media screen {
+    @include down-sm {
+      row-gap: 0;
+
+      a {
+        padding-block: 10px;
+      }
+    }
+  }
 }
 
 // Titles hold their place in the margin while their section scrolls past
