@@ -106,6 +106,7 @@ function PostGrid({ posts }: { posts: BlogPost[] }) {
 
   return (
     <>
+      <h2 className='visually-hidden'>Posts</h2>
       <div className={styles.postGrid}>
         {visible.map((post, index) => (
           <BlogTileMDX key={post.slug} blog={post} featured={index === 0} />

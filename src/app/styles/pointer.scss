@@ -95,13 +95,13 @@ $sides: ();
     }
 
     &:has(+ b:hover),
-    b:hover + & {
+    &:hover + b {
       --rise: 0.005em;
     }
 
     &:hover,
     &:has(+ b:hover),
-    b:hover + & {
+    &:hover + b {
       top: calc(var(--rise) * #{-$depth});
       left: calc(var(--rise) * #{-$depth});
       text-shadow: $sides;

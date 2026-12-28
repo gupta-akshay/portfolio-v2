@@ -20,7 +20,9 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [userReactions, setUserReactions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isFetched, setIsFetched] = useState(false);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
+    'loading'
+  );
   const [hasError, setHasError] = useState(false);
 
   const handleReaction = async (emoji: string) => {
@@ -85,18 +87,17 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
             },
           }
         );
-        if (response.ok) {
-          const data = await response.json();
-          setReactions(data.reactions || []);
-          setUserReactions(data.userReactions || []);
-        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        setReactions(data.reactions || []);
+        setUserReactions(data.userReactions || []);
+        setStatus('ready');
       } catch (error) {
-        // Don't log AbortError as it's expected when component unmounts
-        if (error instanceof Error && error.name !== 'AbortError') {
-          logger.error('Error fetching reactions:', error);
-        }
-      } finally {
-        setIsFetched(true);
+        // Aborted because the component unmounted, which is not a failure
+        if (signal.aborted) return;
+        logger.error('Error fetching reactions:', error);
+        setStatus('failed');
       }
     };
 
@@ -110,6 +111,10 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
     return reaction ? reaction.count : 0;
   };
 
+  // Without the saved state every count would be wrong, and a click could remove
+  // an earlier reaction instead of adding one
+  if (status === 'failed') return null;
+
   return (
     <div className={styles.reactions} role='group' aria-label='Reactions'>
       <p className={styles.prompt}>Leave a reaction</p>
@@ -122,14 +127,17 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
               key={emoji}
               type='button'
               onClick={() => handleReaction(emoji)}
-              // Until the saved state is known a click could toggle it off
-              disabled={isLoading || !isFetched}
+              disabled={status === 'loading'}
+              // Not `disabled`, which would drop keyboard focus on every press
+              aria-disabled={isLoading}
               aria-pressed={userReactions.includes(emoji)}
-              aria-label={`React with ${emoji}, ${count} so far`}
+              aria-label={`React with ${emoji}${status === 'ready' ? `, ${count} so far` : ''}`}
               className={styles.button}
             >
               <span className={styles.emoji}>{emoji}</span>
-              <span className={styles.count}>{count}</span>
+              <span className={styles.count}>
+                {status === 'ready' ? count : '–'}
+              </span>
             </button>
           );
         })}

@@ -100,12 +100,12 @@
     }
 
     &:has(+ :hover),
-    :hover + & {
+    &:hover + i {
       --boost: 15%;
     }
 
     &:has(+ * + :hover),
-    :hover + * + & {
+    &:hover + * + i {
       --boost: 8%;
     }
   }

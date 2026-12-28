@@ -283,6 +283,11 @@
       background: $px-theme;
       color: $px-black;
       text-decoration-color: $px-black;
+
+      // Inline code is amber text, which would vanish on the amber
+      code {
+        color: inherit;
+      }
     }
   }
 

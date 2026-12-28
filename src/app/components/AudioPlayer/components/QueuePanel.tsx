@@ -59,7 +59,15 @@ const QueuePanel: React.FC<QueuePanelProps> = ({
         >
           <Icon name='shuffle' />
         </button>
-        <button type='button' onClick={onClose} aria-label='Close queue'>
+        <button
+          type='button'
+          onClick={() => {
+            onClose();
+            // The closed drawer is inert, which would drop keyboard focus
+            document.getElementById('queue-toggle')?.focus();
+          }}
+          aria-label='Close queue'
+        >
           <Icon name='times' />
         </button>
       </div>

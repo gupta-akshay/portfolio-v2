@@ -57,7 +57,8 @@
     }
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
     cursor: progress;
   }
 }

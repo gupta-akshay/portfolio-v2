@@ -115,6 +115,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           </button>
           <button
             type='button'
+            id='queue-toggle'
             onClick={onToggleQueue}
             title='Queue'
             aria-label='Toggle queue'

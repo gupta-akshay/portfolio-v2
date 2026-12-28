@@ -89,11 +89,16 @@ const TableOfContentsMDX = ({ headings }: { headings: TOCHeading[] }) => {
         .filter((element): element is HTMLElement => element !== null);
       if (headingElements.length === 0) return;
 
+      // On a tall window two headings can be in the band; the upper one counts
+      const inBand = new Set<string>();
       observer = new IntersectionObserver(
         (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) setActiveId(entry.target.id);
+          entries.forEach(({ target, isIntersecting }) => {
+            if (isIntersecting) inBand.add(target.id);
+            else inBand.delete(target.id);
           });
+          const current = headings.find(({ id }) => inBand.has(id));
+          if (current) setActiveId(current.id);
         },
         { rootMargin: '-80px 0px -80% 0px' }
       );

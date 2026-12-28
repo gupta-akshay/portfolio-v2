@@ -124,8 +124,6 @@ const SiteNav = () => {
             onClick={toggleTheme}
             title={themeLabel}
             aria-label={themeLabel}
-            role='switch'
-            aria-checked={isLightMode}
           >
             <Icon name={isLightMode ? 'moon' : 'sun'} />
           </button>
@@ -173,8 +171,6 @@ const SiteNav = () => {
             className={styles.mobileThemeToggle}
             onClick={toggleTheme}
             aria-label={themeLabel}
-            role='switch'
-            aria-checked={isLightMode}
           >
             <Icon name={isLightMode ? 'moon' : 'sun'} />
             {themeLabel}

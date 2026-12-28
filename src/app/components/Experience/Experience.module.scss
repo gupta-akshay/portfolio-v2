@@ -20,7 +20,8 @@ $inset: $gap-card;
 .canvas {
   direction: ltr;
   position: relative;
-  min-width: 860px;
+  // Wide enough for the shortest role to show its label
+  min-width: 960px;
   padding: 0 $inset 24px;
   overflow-y: clip;
 }
@@ -93,7 +94,7 @@ $inset: $gap-card;
   span {
     display: block;
     overflow: hidden;
-    padding: 4px 8px;
+    padding: 4px 0 4px 6px;
     border-bottom: $bd-thin solid currentColor;
     font-family: $px-font-mono;
     font-size: $fs-meta;
