@@ -159,3 +159,62 @@ export const musicContent = {
     'Each track reflects experimentation in arrangement, texture, and rhythm, with the same attention to detail I bring to software.',
   ],
 };
+
+const repository = 'https://github.com/gupta-akshay/portfolio-v2';
+const sourceOf = (path: string) => `${repository}/tree/main/${path}`;
+
+export const howItWorksContent = {
+  heading: 'How this site works',
+  intro:
+    'Next.js, React and plain Sass, hosted on Vercel. No UI kit and no animation library.',
+  repository,
+  figures: {
+    title: 'Figures you can break',
+    text: 'Two posts run a small model in your browser. The job queue was replayed against PostgreSQL 17, and the search ranking is tested against the worked example in the Elasticsearch docs. The images here are their link previews, drawn by the same code.',
+    posts: [
+      {
+        slug: 'postgresql-skip-locked-job-queue-workers',
+        label: 'Break the job queue',
+      },
+      {
+        slug: 'elasticsearch-hybrid-search-bm25-knn-rrf',
+        label: 'Merge two rankings',
+      },
+    ],
+  },
+  parts: [
+    {
+      title: 'The dots notice you',
+      text: 'One canvas swells the background dots around your mouse, and a press or a tap sends out a ring. Once the dots settle it draws nothing at all. It stays off if your device asks for less motion.',
+      source: sourceOf('src/app/components/PointerEffects'),
+    },
+    {
+      title: 'You only download what you open',
+      text: 'The blog index imports every post to read its title and date. The figures are split out, so the 3 KB search ranking loads in its own post and nowhere else.',
+      source: sourceOf('src/app/components/HybridSearch'),
+    },
+    {
+      title: 'My career is to scale',
+      text: 'Every role sits on one time axis, placed by its real start and end dates. Arrow keys move through it.',
+      see: { label: 'See the timeline', href: '/about' },
+      source: sourceOf('src/app/components/Experience'),
+    },
+    {
+      title: 'Themes are variables',
+      text: 'Dark and light are two sets of CSS variables, so most components know nothing about them. Your first visit follows your device. After that, your choice wins.',
+      source: sourceOf('src/app/styles/globals.scss'),
+    },
+    {
+      title: 'Missing pages get a query plan',
+      text: 'Ask for a page that does not exist and you get a made-up EXPLAIN ANALYZE of your request: a full scan that finds nothing.',
+      see: { label: 'Get lost', href: '/this-page-does-not-exist' },
+      source: sourceOf('src/app/not-found.tsx'),
+    },
+    {
+      title: 'Waveforms are worked out early',
+      text: 'Each track is reduced to 400 numbers before you arrive. Doing that in your browser would mean downloading every song you play twice.',
+      see: { label: 'See the waveforms', href: '/music' },
+      source: sourceOf('scripts/generate-track-peaks.mjs'),
+    },
+  ],
+};
