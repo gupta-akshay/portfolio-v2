@@ -1,0 +1,202 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixin' as *;
+
+.search {
+  --chip-pad: 12px;
+  --thumb: 20px;
+  margin-block: 2rem 2.5rem;
+  font-size: $fs-body;
+  line-height: 1.5;
+
+  figcaption {
+    margin-top: 16px;
+    font-size: $fs-small;
+  }
+}
+
+.searches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  // Where the right answer lands for each search at the current settings
+  b {
+    padding-left: 8px;
+    border-left: $bd-thin solid currentcolor;
+  }
+
+  @include down-sm {
+    button {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+    }
+  }
+}
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+
+  @include down-sm {
+    gap: 8px;
+
+    .row {
+      column-gap: 4px;
+      padding-inline: 4px;
+    }
+
+    // Three rows are enough here, so the slider and its result share a screen
+    .row:nth-child(n + 4):not([data-answer='true']) {
+      display: none;
+    }
+  }
+}
+
+.name {
+  padding-bottom: 4px;
+  border-bottom: $bd-thick solid var(--ink);
+  font-size: $fs-small;
+
+  b {
+    color: var(--ink);
+    font-family: $px-font-mono;
+  }
+
+  &[data-source='bm25'] {
+    border-color: $px-theme;
+  }
+
+  &[data-source='knn'] {
+    border-color: $px-violet;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  gap: 0 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule);
+  font-size: $fs-small;
+  line-height: 1.35;
+
+  > b {
+    font-family: $px-font-mono;
+  }
+
+  &[data-answer='true'] {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 20px;
+  font-family: $px-font-mono;
+  font-size: $fs-meta;
+}
+
+.balance {
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+
+  input {
+    flex: 1;
+    min-width: 0;
+
+    @include figure-range(
+      linear-gradient(to right, $px-theme 50%, $px-violet 50%)
+    );
+  }
+
+  // Under its labels, so each step is wide enough for a thumb
+  @include down-sm {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0;
+
+    input {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+}
+
+.constant {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  button {
+    min-width: 44px;
+    justify-content: center;
+  }
+}
+
+.headline {
+  display: block;
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: $fs-lead;
+  font-weight: $fw-bold;
+}
+
+.reason {
+  display: block;
+  // The longest text, so the list below does not move when it changes
+  min-height: 2lh;
+  margin-bottom: 16px;
+
+  @include down-sm {
+    min-height: 3lh;
+  }
+}
+
+.fused {
+  .row {
+    grid-template-columns: 2ch minmax(0, 1fr) minmax(0, 1fr) 6ch;
+    align-items: center;
+  }
+
+  @include down-sm {
+    .row {
+      grid-template-columns: 2ch minmax(0, 1fr) 6ch;
+    }
+
+    .bar {
+      grid-area: 2 / 2 / auto / -1;
+      margin-top: 4px;
+    }
+  }
+}
+
+.bar {
+  display: flex;
+  height: 12px;
+
+  i {
+    width: calc(var(--share) * 100%);
+    background: $px-theme;
+  }
+
+  i + i {
+    background: $px-violet;
+  }
+}
+
+.score {
+  font-family: $px-font-mono;
+  font-size: $fs-meta;
+  text-align: right;
+}

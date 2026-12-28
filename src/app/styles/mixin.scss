@@ -20,3 +20,41 @@
     padding-block: $gap-block-sm;
   }
 }
+
+@mixin figure-thumb {
+  width: var(--thumb);
+  height: 24px;
+  border: none;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+// Slider inside an interactive figure. The caller sets `--thumb`, its width.
+// Vendor pseudo-elements cannot share a selector list: one unknown name makes a
+// browser drop the whole rule
+@mixin figure-range($rail) {
+  height: 44px;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 8px;
+    background: $rail;
+  }
+
+  &::-moz-range-track {
+    height: 8px;
+    background: $rail;
+  }
+
+  &::-webkit-slider-thumb {
+    @include figure-thumb;
+    appearance: none;
+    margin-top: -8px;
+  }
+
+  &::-moz-range-thumb {
+    @include figure-thumb;
+  }
+}
