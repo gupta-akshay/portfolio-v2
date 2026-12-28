@@ -33,7 +33,9 @@ Each search below has one right answer, marked wherever it appears. BM25 ranks t
 
 <HybridSearch />
 
-You can't. The error code needs more BM25, the reworded search needs more kNN, and no setting here satisfies both. What equal weights do give you is every right answer in the top two. Neither list manages that alone: BM25 never finds the third one, and kNN puts the error code fifth.
+You can't. The error code needs more BM25, the reworded search needs more kNN, and no setting here satisfies both. At the default `rank_constant` of 60, what equal weights do give you is every right answer in the top two. Neither list manages that alone: BM25 never finds the third one, and kNN puts the error code fifth.
+
+Set `rank_constant` to 1 and the first search drops to third. One first place now counts for more than two good positions, so agreement between the lists matters less.
 
 The third search also shows a limit. One weak word match ties with the best semantic match, because RRF sees positions and not how good a match was.
 

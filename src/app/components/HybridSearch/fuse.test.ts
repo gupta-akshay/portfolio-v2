@@ -43,8 +43,10 @@ test('a weight scales its own list, and equal scores keep index order', () => {
 });
 
 // The post and the figure both say this
-test('equal weights keep every right answer in the top two', () => {
+test('equal weights keep right answers in the top two, except at 1', () => {
   assert.deepEqual(answerRanks(weightsAt(0), 60), [1, 2, 2]);
+  assert.deepEqual(answerRanks(weightsAt(0), 10), [1, 2, 2]);
+  assert.deepEqual(answerRanks(weightsAt(0), 1), [3, 2, 2]);
 });
 
 test('each direction fixes one search, and no setting fixes them all', () => {
