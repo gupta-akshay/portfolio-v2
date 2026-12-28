@@ -1,21 +1,12 @@
-'use client';
-
-import { useSyncExternalStore } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import RequestedPath from './components/RequestedPath/RequestedPath';
 
 import styles from './styles/sections/notFound.module.scss';
 
-const neverChanges = () => () => {};
+export const metadata: Metadata = { title: 'Page not found' };
 
 export default function NotFound() {
-  // The 404 page is prerendered once for every URL, so the requested path is
-  // only known in the browser.
-  const path = useSyncExternalStore(
-    neverChanges,
-    () => window.location.pathname,
-    () => ''
-  );
-
   return (
     <section id='not-found' className='section'>
       <div className={`container ${styles.layout}`}>
@@ -39,14 +30,18 @@ export default function NotFound() {
           <figcaption>EXPLAIN ANALYZE</figcaption>
           <pre>
             {`SELECT * FROM pages
-WHERE path = '${path}';
+WHERE path = '`}
+            <RequestedPath />
+            {`';
 
 `}
             <b>Seq Scan on pages</b>
             {`
   (cost=0.00..4.04 rows=1)
   (actual rows=0 loops=1)
-  Filter: (path = '${path}')
+  Filter: (path = '`}
+            <RequestedPath />
+            {`')
   Rows Removed by Filter: `}
             <b>all of them</b>
             {`
