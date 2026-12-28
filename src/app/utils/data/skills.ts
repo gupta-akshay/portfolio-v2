@@ -2,7 +2,7 @@ import type { TechIconName } from '@/app/components/Icon/techIcons';
 
 export const skillsData = [
   {
-    name: 'Javascript',
+    name: 'JavaScript',
     icon: 'javascript',
   },
   {
@@ -26,7 +26,7 @@ export const skillsData = [
     icon: 'postgresql',
   },
   {
-    name: 'ElasticSearch',
+    name: 'Elasticsearch',
     icon: 'elasticsearch',
   },
   {

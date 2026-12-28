@@ -2,12 +2,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Letters from '@/app/components/Letters/Letters';
 import BlogTileMDX from '@/app/components/BlogTileMDX/BlogTileMDX';
-import HeroWave from '@/app/components/HeroWave/HeroWave';
 import Icon from '@/app/components/Icon/Icon';
+import MusicWave from '@/app/components/MusicWave/MusicWave';
 import SelectedWork from '@/app/components/SelectedWork/SelectedWork';
 import { getAllBlogs } from '@/lib/mdx';
 import { getSiteUrl } from '@/lib/site-url';
-import { contactContent, homeContent } from '@/lib/site-content';
+import {
+  contactContent,
+  homeContent,
+  siteDescription,
+} from '@/lib/site-content';
 import { getYearsOfExperience } from '@/app/utils/helpers/format';
 import { skillsData } from '@/app/utils/data/skills';
 
@@ -29,7 +33,7 @@ export default async function Home() {
     },
     url: siteUrl,
     image: `${siteUrl}/images/home-banner.webp`,
-    description: `Senior Staff Engineer at PeopleGrove with over ${getYearsOfExperience()} years of experience in web development.`,
+    description: siteDescription,
     sameAs: [
       'https://github.com/gupta-akshay',
       'https://linkedin.com/in/akshayguptaujn',
@@ -43,7 +47,7 @@ export default async function Home() {
       'TypeScript',
       'Next.js',
       'Postgres',
-      'ElasticSearch',
+      'Elasticsearch',
       'Redis',
       'RabbitMQ',
       'Google Cloud Platform',
@@ -73,7 +77,7 @@ export default async function Home() {
             </h1>
             <p className={styles.lead}>{homeContent.lead}.</p>
             <p className={styles.desc}>
-              I lead full-stack initiatives at{' '}
+              At{' '}
               <a
                 href={homeContent.employer.url}
                 target='_blank'
@@ -109,11 +113,11 @@ export default async function Home() {
             </figcaption>
           </figure>
         </div>
-
-        <HeroWave />
       </section>
 
       <SelectedWork />
+
+      <MusicWave />
 
       <section className={styles.ribbon} aria-label='Technologies I work with'>
         <ul className={styles.ribbonTrack}>

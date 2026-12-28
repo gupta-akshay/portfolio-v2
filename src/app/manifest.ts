@@ -1,11 +1,11 @@
 import { MetadataRoute } from 'next';
-import { getYearsOfExperience } from '@/app/utils/helpers/format';
+import { siteDescription } from '@/lib/site-content';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Akshay Gupta | Senior Staff Engineer',
     short_name: 'Akshay Gupta',
-    description: `Senior Staff Engineer at PeopleGrove with over ${getYearsOfExperience()} years of experience in web development.`,
+    description: siteDescription,
     id: '/',
     start_url: '/',
     scope: '/',
