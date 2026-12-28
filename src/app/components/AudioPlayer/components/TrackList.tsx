@@ -4,7 +4,13 @@ import { KeyboardEvent, ReactNode, useState } from 'react';
 import Icon from '@/app/components/Icon/Icon';
 import { Track } from '@/app/types';
 import { decodePeaks, formatTime, wavePath, WAVE_BARS } from '../utils';
-import { countKinds, filterTracks, trackKind, TrackKind } from '../trackFilter';
+import {
+  countKinds,
+  filterTracks,
+  isDownloadable,
+  trackKind,
+  TrackKind,
+} from '../trackFilter';
 import WaveformSeeker from './WaveformSeeker';
 import styles from '../AudioPlayer.module.scss';
 
@@ -126,6 +132,16 @@ const TrackRow = ({
           className={styles.trackActions}
           onClick={(e) => e.stopPropagation()}
         >
+          {isDownloadable(track) && (
+            <button
+              type='button'
+              onClick={onDownload}
+              title='Download'
+              aria-label={`Download ${label}`}
+            >
+              <Icon name='download' />
+            </button>
+          )}
           <button
             type='button'
             data-queued={isQueued || undefined}
@@ -143,14 +159,6 @@ const TrackRow = ({
             aria-label={`Copy share link for ${label}`}
           >
             <Icon name='share-nodes' />
-          </button>
-          <button
-            type='button'
-            onClick={onDownload}
-            title='Download'
-            aria-label={`Download ${label}`}
-          >
-            <Icon name='download' />
           </button>
         </div>
 

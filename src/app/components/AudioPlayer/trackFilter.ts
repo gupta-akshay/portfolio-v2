@@ -8,6 +8,10 @@ export const trackKind = ({ type = '' }: Pick<Track, 'type'>): TrackKind =>
   KINDS.find((kind) => type.toLowerCase().includes(kind.toLowerCase())) ??
   'Other';
 
+/** Everything else is built on another artist's recording or song. */
+export const isDownloadable = (track: Pick<Track, 'type'>): boolean =>
+  trackKind(track) === 'Original';
+
 /** Kinds that occur, each with its number of tracks */
 export const countKinds = (tracks: Track[]): [TrackKind, number][] =>
   KINDS.map((kind): [TrackKind, number] => [

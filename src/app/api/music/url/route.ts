@@ -29,9 +29,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (download === true) {
-      return NextResponse.json({
-        url: await getAudioDownloadUrl(path as string),
-      });
+      const downloadUrl = await getAudioDownloadUrl(path as string);
+      if (!downloadUrl) {
+        return NextResponse.json(
+          { error: 'This track cannot be downloaded' },
+          { status: 403 }
+        );
+      }
+      return NextResponse.json({ url: downloadUrl });
     }
 
     const url = await getAudioUrl(path as string);
