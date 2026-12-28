@@ -8,6 +8,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { getSignedUrl as getCloudfrontSignedUrl } from '@aws-sdk/cloudfront-signer';
 import { Track } from '@/app/types';
+import { isDownloadable } from '@/app/components/AudioPlayer/trackFilter';
 import { getTrackDuration, getTrackWave } from '@/app/utils/trackPeaks';
 import { serverEnv } from '@/env';
 import { logger } from '@/app/utils/logger';
@@ -156,9 +157,15 @@ export async function getAudioUrl(path: string): Promise<string> {
  * Get a signed URL that saves the file under its title instead of playing it.
  * Always S3: browsers ignore `<a download>` across origins, so the response has
  * to carry Content-Disposition, and S3 can set that per signed URL.
+ * Null when the track may only be streamed.
  */
-export async function getAudioDownloadUrl(path: string): Promise<string> {
-  const title = formatTrackTitle(parseTrackMetadata(path));
+export async function getAudioDownloadUrl(
+  path: string
+): Promise<string | null> {
+  const metadata = parseTrackMetadata(path);
+  if (!isDownloadable(metadata)) return null;
+
+  const title = formatTrackTitle(metadata);
   const extension = path.slice(path.lastIndexOf('.'));
   // encodeURIComponent leaves ' ( ) * alone, which RFC 5987 does not allow.
   const fileName = encodeURIComponent(`${title}${extension}`).replace(

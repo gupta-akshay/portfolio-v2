@@ -177,8 +177,15 @@
 
 .trackActions {
   display: flex;
+  justify-content: flex-end;
+  // Room for three buttons, so columns line up when Download is missing
+  min-width: 132px;
   color: var(--text);
   cursor: default;
+
+  @include down-sm {
+    min-width: 0;
+  }
 
   button {
     @include icon-button;

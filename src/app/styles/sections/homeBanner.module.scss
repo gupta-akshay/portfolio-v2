@@ -4,15 +4,11 @@
 $nav-height: 68px;
 
 .hero {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
   padding-top: $nav-height;
   overflow-x: clip;
 }
 
 .grid {
-  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 32px $gap-column;
@@ -41,7 +37,7 @@ $nav-height: 68px;
 }
 
 .title {
-  // Capped by height too, so the waveform stays on the first screen
+  // Capped by height too, so the buttons stay on the first screen
   font-size: clamp(110px, min(14.2vw, 19svh), 196px);
   line-height: 0.84;
   letter-spacing: -0.065em;

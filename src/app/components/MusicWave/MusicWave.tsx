@@ -5,16 +5,16 @@ import { condensePeaks, formatTime } from '@/app/components/AudioPlayer/utils';
 import { musicContent } from '@/lib/site-content';
 import { getTrackDuration, getTrackPeaks } from '@/app/utils/trackPeaks';
 
-import styles from './HeroWave.module.scss';
+import styles from './MusicWave.module.scss';
 
 const { path: TRACK_KEY, title } = musicContent.signatureTrack;
 const BAR_COUNT = 120;
 
 /**
- * The real waveform of one of my own tracks. Scrolling the hero away plays it;
- * the bars react to the pointer. Links to that track on /music.
+ * The real waveform of one of my own tracks. Scrolling past plays it; the bars
+ * react to the pointer. Links to that track on /music.
  */
-export default function HeroWave() {
+export default function MusicWave() {
   const peaks = getTrackPeaks(TRACK_KEY);
   if (!peaks) return null;
 
@@ -36,10 +36,7 @@ export default function HeroWave() {
       </span>
       <span className={styles.bars} aria-hidden='true'>
         {condensePeaks(peaks, BAR_COUNT).map((height, i) => (
-          <i
-            key={i}
-            style={{ '--h': height.toFixed(2), '--i': i } as CSSProperties}
-          />
+          <i key={i} style={{ '--h': height.toFixed(2) } as CSSProperties} />
         ))}
       </span>
     </Link>

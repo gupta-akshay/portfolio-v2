@@ -2,6 +2,7 @@ export const metadata = {
     title: 'Why PostgreSQL Index-Only Scans Still Hit the Heap',
     slug: 'postgres-index-only-scans-visibility-map-heap-fetches',
     publishedAt: '2026-07-18',
+    modifiedAt: '2026-12-28',
     categories: ['postgres', 'database', 'performance'],
     coverImage: '/images/blog/postgresql-index-only-scans-visibility-map-heap-fetches.webp',
     coverImageAlt: 'PostgreSQL index pages connected to a visibility map while selected pages still require heap access',
@@ -16,7 +17,7 @@ In the previous posts in this PostgreSQL performance series, we covered [query t
 
 There is one important detail hiding behind all three topics.
 
-You can build the right covering index, get an `Index Only Scan`, and still see PostgreSQL visit the table thousand of times.
+You can build the right covering index, get an `Index Only Scan`, and still see PostgreSQL visit the table thousands of times.
 
 The clue is this line:
 
@@ -72,7 +73,9 @@ Each heap page has two visibility-map bits:
 - **All-visible** means every tuple on that page is visible to all current and future transactions.
 - **All-frozen** means every tuple on that page has also been frozen, so a future vacuum does not need to revisit the page until it changes.
 
-The map is conservative. `VACUUM` sets visibility bits only when it can prove the condition is true. A data-modifying operation clears the relevant bit when it changes a page. [PostgreSQL documentation: Visibility Map](https://www.postgresql.org/docs/18/storage-vm.html)
+The map is conservative. In PostgreSQL 18, `VACUUM` sets visibility bits only when it can prove the condition is true. A data-modifying operation clears the relevant bit when it changes a page. [PostgreSQL documentation: Visibility Map](https://www.postgresql.org/docs/18/storage-vm.html)
+
+> **Update for PostgreSQL 19 (December 2026).** Ordinary query scans of a table can now mark pages as all-visible too. Before version 19, only `VACUUM` and `COPY ... FREEZE` could. `VACUUM` still matters, but on 19 it is no longer the only thing that brings `Heap Fetches` down. [PostgreSQL 19 release notes](https://www.postgresql.org/docs/19/release-19.html)
 
 During an index-only scan, PostgreSQL follows this decision:
 

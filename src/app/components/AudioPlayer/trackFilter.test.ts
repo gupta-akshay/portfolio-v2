@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Track } from '@/app/types';
-import { adjacentIndex, countKinds, filterTracks } from './trackFilter.ts';
+import {
+  adjacentIndex,
+  countKinds,
+  filterTracks,
+  isDownloadable,
+} from './trackFilter.ts';
 import { condensePeaks, wavePath } from './utils.ts';
 
 const track = (title: string, type: string, year: number): Track => ({
@@ -30,6 +35,14 @@ test('free-text types are grouped, and empty groups dropped', () => {
     ['Other', 1],
   ]);
   assert.deepEqual(countKinds(TRACKS.slice(0, 1)), [['Original', 1]]);
+});
+
+test('only originals can be downloaded', () => {
+  assert.deepEqual(titles(TRACKS.filter(isDownloadable)), ['Voice of Peace']);
+  assert.equal(isDownloadable({ type: 'Original Mix' }), true);
+  // An unlabelled file or a remix of an original is not one
+  assert.equal(isDownloadable({ type: '' }), false);
+  assert.equal(isDownloadable({ type: 'Original Remix' }), false);
 });
 
 test('search needs every word, in any field and any case', () => {

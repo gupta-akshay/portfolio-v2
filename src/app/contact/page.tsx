@@ -1,6 +1,5 @@
 import { Toaster } from 'react-hot-toast';
 import ContactFormInteractive from '@/app/components/ContactFormInteractive/ContactFormInteractive';
-import MapSection from '@/app/components/MapSection/MapSection';
 import PageHeader from '@/app/components/PageHeader/PageHeader';
 import SocialBar from '@/app/components/SocialBar/SocialBar';
 import { contactContent } from '@/lib/site-content';
@@ -41,8 +40,6 @@ export default function Contact() {
               </div>
             </dl>
           </div>
-
-          <MapSection />
         </div>
       </section>
     </>

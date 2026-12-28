@@ -4,7 +4,7 @@ import Skills from '@/app/components/Skills/Skills';
 import Experience from '@/app/components/Experience/Experience';
 import GitHubCalendar from '@/app/components/GitHubCalendar/GitHubCalendarLazy';
 import { getSiteUrl } from '@/lib/site-url';
-import { aboutContent } from '@/lib/site-content';
+import { aboutContent, siteDescription } from '@/lib/site-content';
 import { getYearsOfExperience } from '@/app/utils/helpers/format';
 import { createPageMetadata } from '@/lib/metadata';
 
@@ -12,7 +12,7 @@ import styles from '../styles/sections/aboutSection.module.scss';
 
 const siteUrl = getSiteUrl();
 const aboutDescription =
-  'Learn about my work as a Senior Staff Engineer at PeopleGrove, including my engineering experience, skills, and product-focused approach.';
+  'Senior Staff Engineer at PeopleGrove working on PostgreSQL performance, search and platform rebuilds. Career, skills and education.';
 
 export const metadata = createPageMetadata({
   title: 'About',
@@ -43,7 +43,7 @@ export default function About() {
       },
       url: siteUrl,
       image: `${siteUrl}/images/home-banner.webp`,
-      description: `Senior Staff Engineer at PeopleGrove with over ${yearsOfExperience} years of experience in web development.`,
+      description: siteDescription,
       sameAs: [
         'https://github.com/gupta-akshay',
         'https://linkedin.com/in/akshayguptaujn',
@@ -57,7 +57,7 @@ export default function About() {
         'TypeScript',
         'Next.js',
         'Postgres',
-        'ElasticSearch',
+        'Elasticsearch',
         'Redis',
         'RabbitMQ',
         'Google Cloud Platform',

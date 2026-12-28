@@ -8,13 +8,12 @@ import SiteNav from './components/SiteNav/SiteNav';
 import SiteFooter from './components/SiteFooter/SiteFooter';
 import Metrics from './metrics';
 import { getSiteUrl } from '@/lib/site-url';
-import { getYearsOfExperience } from './utils/helpers/format';
+import { siteDescription } from '@/lib/site-content';
 
 import './styles/globals.scss';
 
 const siteUrl = getSiteUrl();
 const siteTitle = 'Akshay Gupta | Senior Staff Engineer';
-const experienceDesc = `Senior Staff Engineer at PeopleGrove with over ${getYearsOfExperience()} years of experience in web development.`;
 
 export const viewport = {
   width: 'device-width',
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
     default: siteTitle,
     template: '%s | Akshay Gupta',
   },
-  description: experienceDesc,
+  description: siteDescription,
   keywords: [
     'web development',
     'full-stack developer',
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'Akshay Gupta',
     title: siteTitle,
-    description: experienceDesc,
+    description: siteDescription,
     url: siteUrl,
     locale: 'en_US',
     images: [
@@ -60,7 +59,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     creator: '@ashay_music',
     title: siteTitle,
-    description: experienceDesc,
+    description: siteDescription,
     images: ['/opengraph-image'],
   },
   verification: {

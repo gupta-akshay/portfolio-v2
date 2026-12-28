@@ -1,12 +1,16 @@
+/** What search results and link previews say about the site */
+export const siteDescription =
+  'Senior Staff Engineer at PeopleGrove who turns slow platforms into fast ones. Writes about PostgreSQL, search and lessons from production.';
+
 export const homeContent = {
   role: 'Senior Staff Engineer',
-  lead: 'Building high-quality product experiences and reliable systems',
+  lead: 'I turn slow, tangled platforms into fast ones',
   employer: {
     name: 'PeopleGrove',
     url: 'https://www.peoplegrove.com',
   },
   intro:
-    'translating product goals into scalable architecture and polished user interfaces. My focus is delivering software that performs well, feels intuitive, and creates measurable business impact.',
+    'whose software serves 500+ institutions, I led the tool that moved 200+ university sites to a new platform and took slow API calls from about 20 seconds to under 50 milliseconds.',
 };
 
 // Claims here come from the resume (src/app/resume/data.ts) and the linked posts
@@ -56,7 +60,7 @@ export const workContent = {
     {
       title: 'RAG support chatbot',
       steps: ['Docs + tickets', 'Vector search', 'Grounded answer'],
-      text: 'Resolves recurring support questions from internal docs and ticket history. It began as a 24-hour hackathon build with my team.',
+      text: 'Answers support questions from internal docs and ticket history. My team and I built the first version in a 24-hour hackathon, and won.',
       link: {
         label: 'How we built it',
         href: '/blog/building-a-rag-powered-support-chatbot-in-24-hours-of-hackathon',
@@ -75,13 +79,13 @@ export const workContent = {
 };
 
 export const aboutContent = {
-  heading: 'Engineering Leadership with Product Focus',
+  heading: 'PostgreSQL, search and platforms',
   paragraphs: [
-    'I am a Senior Staff Engineer with {years}+ years of experience building scalable backend, platform, and AI-enabled systems on GCP. I work across architecture, delivery, and mentoring to help teams ship faster without compromising quality.',
-    'My strengths include PostgreSQL performance tuning, distributed messaging, zero-downtime migrations, and cloud cost optimization. Outside work, I produce music and stay active in developer communities.',
+    'I am a Senior Staff Engineer at PeopleGrove with {years}+ years of experience. I work on PostgreSQL performance, search and platform rebuilds, from architecture to rollout.',
+    'I lead the architecture of CoreV3, which replaces a patchwork of legacy PHP systems with one platform. I have also led a zero-downtime move from Firestore to PostgreSQL, halved our logging bill, and managed a team of three engineers. Outside work, I produce music.',
   ],
   skillsIntro:
-    "I love building websites and apps from start to finish! Over the years, I've learned to use many different tools to create amazing things on the internet.",
+    'Tools I have shipped with. PostgreSQL is the one I write about most.',
   education: [
     {
       dates: '2013-2017',

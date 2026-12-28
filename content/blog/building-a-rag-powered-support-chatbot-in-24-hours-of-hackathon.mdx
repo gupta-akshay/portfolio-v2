@@ -14,7 +14,7 @@ export const metadata = {
 
 Coffee? ✅ Chai? ✅ Determination to automate admin support? Double ✅
 
-In a recent 24-hour hackathon at annual PeopleGrove offsite, my team tackled an ambitious challenge: building an AI-powered support chatbot that could think and respond like a season platform administrator.
+In a recent 24-hour hackathon at the annual PeopleGrove offsite, my team tackled an ambitious challenge: building an AI-powered support chatbot that could think and respond like a seasoned platform administrator.
 
 Armed with Large Language Models (LLMs) and fueled by caffeine, we created a Retrieval-Augmented Generation (RAG) system that turned out to be surprisingly capable!
 
@@ -55,7 +55,7 @@ We built ChatterMind 🤖 - an AI chatbot that combines the power of LLMs with a
 
 Here's a high-level overview of how ChatterMind processes and responds to queries:
 
-![Image description](/images/blog/building-a-rag-powered-support-chatbot-in-24-hours-of-hackathon/snhty7bda80vhfc7fzaz.webp)
+![Flow chart: a question goes from the chat interface through a WebSocket server and authentication to the RAG core, which searches help articles, support tickets and platform routes, asks Gemini, and sends back the answer](/images/blog/building-a-rag-powered-support-chatbot-in-24-hours-of-hackathon/snhty7bda80vhfc7fzaz.webp)
 
 ## Technical Deep Dive
 
@@ -198,7 +198,7 @@ For embeddings, we chose the `all-MiniLM-L6-v2` model from `SentenceTransformers
 - Great at capturing semantic meaning
 - Works well with technical content
 
-We stored these in ElasticSeach with cosine similarity search, which gave us:
+We stored these in ElasticSearch with cosine similarity search, which gave us:
 
 ```python
 def search_similar_contexts(query, top_k=5):
@@ -349,7 +349,7 @@ Why WebSockets? Because nobody likes waiting! We needed real-time, bi-directiona
 - Higher latency
 - No server-initiated messages
 - More complex state management
-- Chatbot responses getting suck "in transit"
+- Chatbot responses getting stuck "in transit"
 
 Here's how we implemented it:
 ```python
