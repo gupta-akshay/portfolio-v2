@@ -29,7 +29,8 @@ export function buildTimeline(
   const years = Array.from(
     { length: now.getUTCFullYear() - firstYear + 1 },
     (_, i) => ({ year: firstYear + i, at: at(Date.UTC(firstYear + i, 0)) })
-  );
+    // Early in a year its label would run off the right edge
+  ).filter((mark) => mark.at < 0.98);
 
   return { lanes, years };
 }

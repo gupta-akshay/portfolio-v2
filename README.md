@@ -43,14 +43,14 @@ Next.js App Router portfolio with MDX blogging, a custom music player, emoji rea
 
 Tokens live in `src/app/styles/variables.scss`.
 
-| Token                       | Value                    | Role                                  |
-| --------------------------- | ------------------------ | ------------------------------------- |
-| `$px-theme`                 | `#fbbf24`                | Signal amber — primary accent         |
-| `$px-theme-ink`             | `#7a5c0d`                | Accent **as text on light backgrounds** |
-| `$px-violet`                | `#8b5cf6`                | Secondary pop (remix badges, toggles) |
-| `$px-ink` / `$px-ink-light` | `#ffffff` / `#0b0b10`    | Borders and headings per theme        |
-| `$bd-thick` / `$bd-thin`    | `3px` / `2px`            | Border weights                        |
-| `$shadow-sm/md/lg`          | `4/6/8px` hard offset    | Unblurred offset shadows              |
+| Token                       | Value                 | Role                                    |
+| --------------------------- | --------------------- | --------------------------------------- |
+| `$px-theme`                 | `#fbbf24`             | Signal amber — primary accent           |
+| `$px-theme-ink`             | `#7a5c0d`             | Accent **as text on light backgrounds** |
+| `$px-violet`                | `#8b5cf6`             | Secondary pop (cards, toggles)          |
+| `$px-ink` / `$px-ink-light` | `#ffffff` / `#0b0b10` | Borders and headings per theme          |
+| `$bd-thick` / `$bd-thin`    | `3px` / `2px`         | Border weights                          |
+| `$shadow-sm/md/lg`          | `4/6/8px` hard offset | Unblurred offset shadows                |
 
 Two conventions matter when adding UI:
 
@@ -167,21 +167,21 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
-| Command                   | Description                                  |
-| ------------------------- | -------------------------------------------- |
-| `pnpm dev`                | Start Next.js dev server                     |
-| `pnpm build`              | Lint, test, then production build            |
-| `pnpm start`              | Run production server                        |
-| `pnpm lint`               | Run oxlint (type-aware)                      |
-| `pnpm lint:fix`           | Run oxlint and apply safe fixes              |
-| `pnpm typecheck`          | Type-check with TypeScript 7 (`tsc --noEmit`) |
-| `pnpm test`               | Run `*.test.ts` with `node --test`           |
-| `pnpm peaks:generate`     | Regenerate music waveform peaks from S3       |
-| `pnpm images:to-webp`     | Convert images in `public/` to WebP           |
-| `pnpm db:generate`        | Generate Drizzle migrations                  |
-| `pnpm db:migrate`         | Apply migrations                             |
-| `pnpm db:studio`          | Open Drizzle Studio                          |
-| `pnpm next analyze`       | Inspect bundle size (Turbopack analyzer)     |
+| Command               | Description                                   |
+| --------------------- | --------------------------------------------- |
+| `pnpm dev`            | Start Next.js dev server                      |
+| `pnpm build`          | Lint, test, then production build             |
+| `pnpm start`          | Run production server                         |
+| `pnpm lint`           | Run oxlint (type-aware)                       |
+| `pnpm lint:fix`       | Run oxlint and apply safe fixes               |
+| `pnpm typecheck`      | Type-check with TypeScript 7 (`tsc --noEmit`) |
+| `pnpm test`           | Run `*.test.ts` with `node --test`            |
+| `pnpm peaks:generate` | Regenerate music waveform peaks from S3       |
+| `pnpm images:to-webp` | Convert images in `public/` to WebP           |
+| `pnpm db:generate`    | Generate Drizzle migrations                   |
+| `pnpm db:migrate`     | Apply migrations                              |
+| `pnpm db:studio`      | Open Drizzle Studio                           |
+| `pnpm next analyze`   | Inspect bundle size (Turbopack analyzer)      |
 
 ## Blog Authoring (MDX)
 

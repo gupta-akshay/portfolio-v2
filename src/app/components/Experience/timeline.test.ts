@@ -46,8 +46,9 @@ test('places roles on one axis from the first start date to now', () => {
   );
   // A role without an end date runs to the edge
   assert.equal(second?.clips[1]?.to, 1);
+  // 2024 starts at the very edge, where its label has no room
   assert.deepEqual(
     years.map(({ year }) => year),
-    [2021, 2022, 2023, 2024]
+    [2021, 2022, 2023]
   );
 });

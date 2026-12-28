@@ -57,6 +57,7 @@
   h1 {
     // Fills the page width; headings elsewhere balance their lines and break early
     text-wrap: pretty;
+    overflow-wrap: break-word;
     font-size: clamp(36px, 5.8vw, 78px);
     line-height: 0.98;
     letter-spacing: $track-tight;
@@ -170,7 +171,9 @@
   h6 {
     line-height: 1.15;
     margin: 3rem 0 1rem;
-    scroll-margin-top: 6rem;
+    // On top of the page's own scroll padding. More would park a heading below
+    // the band the contents list watches.
+    scroll-margin-top: 1rem;
 
     &:first-child {
       margin-top: 0;

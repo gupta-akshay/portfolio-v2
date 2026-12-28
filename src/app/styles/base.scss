@@ -79,7 +79,6 @@
 
   // Hover lifts the slab further off its shadow; pressing drives it down onto it
   &:not(:disabled):hover {
-    color: var(--ink);
     transform: translate(-2px, -2px);
     box-shadow: $shadow-md;
   }

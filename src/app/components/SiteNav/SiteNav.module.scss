@@ -39,6 +39,7 @@ $nav-height: 68px;
   font-size: $fs-lead;
   letter-spacing: $track-display;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--ink);
 
   &:hover .brandDot {
@@ -79,6 +80,11 @@ $nav-height: 68px;
   &:hover {
     color: var(--ink);
     border-color: var(--ink);
+  }
+
+  // Just above the breakpoint six links barely fit beside the name
+  @media (max-width: 880px) {
+    padding-inline: 12px;
   }
 
   // Active is a filled amber slab, not a tint
@@ -186,6 +192,10 @@ $nav-height: 68px;
   // own to stay painted above it
   position: relative;
   z-index: 1;
+  // The page behind is locked, so a short screen has to scroll the menu
+  max-height: calc(100dvh - #{$nav-height});
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: menuDrop 0.2s steps(6, end);
 }
 

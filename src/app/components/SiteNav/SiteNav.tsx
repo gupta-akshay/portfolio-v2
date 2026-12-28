@@ -24,7 +24,15 @@ const isCurrent = (href: string, pathname: string) =>
 const SiteNav = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  const [lastPathname, setLastPathname] = useState(pathname);
   const { isLightMode, toggleTheme } = useTheme();
+
+  // The nav outlives the page, so any navigation has to close the menu: the
+  // links do it themselves, but the browser's back button does not.
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setIsMenuOpen(false);
+  }
 
   // Freeze the page behind the mobile menu. `overflow: hidden` on the root is
   // not enough — Chromium still scrolls it and iOS Safari ignores it outright —
@@ -34,6 +42,7 @@ const SiteNav = () => {
 
     const { body } = document;
     const scrollY = window.scrollY;
+    const openedOn = window.location.pathname;
     const previous = {
       position: body.style.position,
       top: body.style.top,
@@ -51,7 +60,10 @@ const SiteNav = () => {
       body.style.top = previous.top;
       body.style.width = previous.width;
       body.style.overflow = previous.overflow;
-      window.scrollTo({ top: scrollY, behavior: 'instant' });
+      // The offset belongs to the page the menu was opened on
+      if (window.location.pathname === openedOn) {
+        window.scrollTo({ top: scrollY, behavior: 'instant' });
+      }
     };
   }, [isMenuOpen]);
 
@@ -83,7 +95,11 @@ const SiteNav = () => {
   return (
     <nav className={`site-nav ${styles.nav}`} aria-label='Main'>
       <div className={styles.inner}>
-        <Link href='/' className={styles.brand}>
+        <Link
+          href='/'
+          className={styles.brand}
+          onClick={() => setIsMenuOpen(false)}
+        >
           <span className={styles.brandDot} aria-hidden='true' />
           <span>Akshay Gupta</span>
         </Link>

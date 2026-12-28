@@ -9,6 +9,8 @@ import styles from '../AudioPlayer.module.scss';
 interface QueuePanelProps {
   isVisible: boolean;
   queueTracks: Track[];
+  isShuffleActive: boolean;
+  onToggleShuffle: () => void;
   onClose: () => void;
   onTrackSelect: (index: number) => void;
   onRemoveFromQueue: (index: number) => void;
@@ -18,6 +20,8 @@ interface QueuePanelProps {
 const QueuePanel: React.FC<QueuePanelProps> = ({
   isVisible,
   queueTracks,
+  isShuffleActive,
+  onToggleShuffle,
   onClose,
   onTrackSelect,
   onRemoveFromQueue,
@@ -44,6 +48,17 @@ const QueuePanel: React.FC<QueuePanelProps> = ({
     >
       <div className={styles.queueHeader}>
         <h2 className={styles.queueTitle}>Up next</h2>
+        {/* The bar has no room for this on a phone */}
+        <button
+          type='button'
+          className={styles.queueShuffle}
+          onClick={onToggleShuffle}
+          title='Shuffle'
+          aria-label='Toggle shuffle'
+          aria-pressed={isShuffleActive}
+        >
+          <Icon name='shuffle' />
+        </button>
         <button type='button' onClick={onClose} aria-label='Close queue'>
           <Icon name='times' />
         </button>

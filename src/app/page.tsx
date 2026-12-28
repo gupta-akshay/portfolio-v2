@@ -58,7 +58,7 @@ export default async function Home() {
       />
       <section id='home' className={styles.hero}>
         <div className={`container ${styles.grid}`}>
-          <div className={styles.copy}>
+          <div>
             <p className={styles.badge}>
               {homeContent.role} · {homeContent.employer.name}
             </p>

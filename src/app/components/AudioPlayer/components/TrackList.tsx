@@ -146,7 +146,6 @@ const TrackRow = ({
           </button>
           <button
             type='button'
-            className={styles.hideOnMobile}
             onClick={onDownload}
             title='Download'
             aria-label={`Download ${label}`}

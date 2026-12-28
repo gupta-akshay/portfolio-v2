@@ -116,10 +116,6 @@ $inset: $gap-card;
     opacity: 1;
   }
 
-  &:focus-visible {
-    outline-offset: -7px;
-  }
-
   &[aria-selected='true'] {
     background: $px-theme;
     color: $px-black;

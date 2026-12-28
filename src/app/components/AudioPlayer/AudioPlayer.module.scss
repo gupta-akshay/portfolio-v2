@@ -209,6 +209,11 @@
     width: auto;
     margin-left: -12px;
   }
+
+  // A phone needs the room for titles; the player bar and queue show the time
+  @media (max-width: 480px) {
+    display: none;
+  }
 }
 
 .trackSeeker {
@@ -328,7 +333,7 @@
 
   @include down-sm {
     grid-template-columns: 1fr auto;
-    gap: 12px;
+    gap: 0;
   }
 }
 
@@ -497,9 +502,19 @@
   button {
     @include icon-button;
 
-    &:hover {
+    &:hover,
+    &[aria-pressed='true'] {
       background: $px-black;
       color: $px-theme;
+    }
+  }
+
+  button.queueShuffle {
+    display: none;
+
+    @include down-sm {
+      display: flex;
+      margin-left: auto;
     }
   }
 }
@@ -521,8 +536,6 @@
   align-items: center;
   padding-right: 12px;
   border-bottom: $bd-thin solid var(--rule);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 68px;
 
   &:hover {
     background: var(--canvas);
@@ -546,6 +559,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+
+  // It fills the row to the edge of the drawer, which would cut an outer ring
+  &:focus-visible {
+    outline-offset: -4px !important;
+  }
 }
 
 .queueIndex {
@@ -616,7 +634,7 @@
 }
 
 .hideOnMobile {
-  @include down-sm {
+  @media (max-width: 640px) {
     // Outranks the display set by the button mixin
     &.hideOnMobile.hideOnMobile {
       display: none;

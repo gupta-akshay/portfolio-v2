@@ -8,18 +8,15 @@
 // $px-theme stays the accent variable name so every component that already
 // references it recolours without churn.
 $px-theme: #fbbf24 !default; // Signal amber — primary accent
-$px-theme-rgb-1: rgba(251, 191, 36, 0.3);
-$px-theme-rgb-2: rgba(251, 191, 36, 0.15);
 $px-theme-hover: #ffcf4d;
 // Amber on paper fails contrast as text, so link/label text in light mode
 // uses this darkened amber instead.
 $px-theme-ink: #7a5c0d;
 
-$px-violet: #8b5cf6; // Secondary pop — remix badges, alt states
+$px-violet: #8b5cf6; // Secondary pop — cards, pressed toggles, fills
 
 // --- Surfaces -----------------------------------------------
 $px-bg-1: #0b0b10 !default; // Page canvas
-$px-bg-2: #14141c !default; // Panels / inputs
 $px-bg-3: #101018 !default; // Drawers / menus
 $px-dark: #14141c !default; // Card surface
 $px-white: #fff !default;
@@ -87,4 +84,3 @@ $gap-block-sm: 64px;
 // --- Breakpoints --------------------------------------------
 $px-media-sm: 767px !default;
 $px-media-md: 991px !default;
-$px-media-lg: 1200px !default;

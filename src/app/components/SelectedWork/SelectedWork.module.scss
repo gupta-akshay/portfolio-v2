@@ -111,6 +111,7 @@
   b {
     display: block;
     color: $px-white;
+    overflow-wrap: anywhere;
   }
 
   @include down-sm {

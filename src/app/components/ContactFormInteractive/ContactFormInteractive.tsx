@@ -54,8 +54,11 @@ export default function ContactFormInteractive() {
   const handleChange = (e: React.ChangeEvent<FieldElement>) => {
     const field = e.currentTarget;
     setValues((prev) => ({ ...prev, [field.name]: field.value }));
-    // Typing can clear an error but never raises one mid-word
-    if (field.validity.valid) showError(field);
+    // Typing can clear an error but never raises one mid-word. In an emptied
+    // field the old error would still quote what was there.
+    if (field.validity.valid || !field.value) {
+      setErrors((prev) => ({ ...prev, [field.name]: '' }));
+    }
   };
 
   const handleInvalid = (e: React.FormEvent<FieldElement>) => {

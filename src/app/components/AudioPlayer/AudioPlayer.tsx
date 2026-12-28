@@ -322,15 +322,17 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
   }, [currentTrackId, urlRefreshes]);
 
   const handleTrackSelect = (index: number, from: Track[]) => {
+    const track = tracks[index];
+    if (!track) return;
+
     // Selecting the track that is already loaded toggles playback instead of
-    // reloading it from scratch.
+    // reloading it from scratch. One restored from the last visit has no queue
+    // yet, so starting it here builds one like any other pick.
     if (index === currentTrackIndex) {
+      if (!isPlaying && queue.length === 0) queueFrom(track, from);
       handlePlayPause();
       return;
     }
-
-    const track = tracks[index];
-    if (!track) return;
 
     Sentry.metrics.count('audio.track.play', 1, {
       attributes: { track_id: track.id, track_name: track.name },
@@ -556,6 +558,8 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
           <QueuePanel
             isVisible={isQueueVisible}
             queueTracks={queue}
+            isShuffleActive={isShuffleActive}
+            onToggleShuffle={handleToggleShuffle}
             onClose={toggleQueueVisibility}
             onTrackSelect={handleQueueTrackSelect}
             onRemoveFromQueue={removeFromQueue}

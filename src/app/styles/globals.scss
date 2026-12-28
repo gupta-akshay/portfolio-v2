@@ -18,8 +18,9 @@
   --accent-text: #{$px-theme};
   --rule: rgba(255, 255, 255, 0.24);
   --dots: rgba(255, 255, 255, 0.1);
-  // The same dots, swollen around the pointer. Dim enough to read text over.
-  --field: #{rgba($px-theme, 0.42)};
+  // The same dots, swollen around the pointer. Text passes over them, so these
+  // are the strongest values that keep --accent-text at 4.5:1.
+  --field: #{rgba($px-theme, 0.39)};
   --focus: #{$px-theme};
   // Offset shadows are drawn in the theme's ink so they stay visible
   --shadow-ink: var(--ink);
@@ -33,7 +34,7 @@
     --accent-text: #{$px-theme-ink};
     --rule: rgba(11, 11, 16, 0.24);
     --dots: rgba(11, 11, 16, 0.14);
-    --field: #{rgba($px-theme, 0.8)};
+    --field: #{rgba($px-theme, 0.5)};
     --focus: #{$px-violet};
   }
 }
@@ -77,6 +78,12 @@ html {
   font-size: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
+
+  // Keeps a focused track clear of the fixed player bar
+  &:has([data-has-bar]) {
+    scroll-padding-bottom: 140px;
+  }
+
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -412,6 +419,7 @@ pre[class*='language-'] {
     --ink: #000;
     --text: #333;
     --accent-text: #7a5c0d;
+    --rule: #ccc;
     --shadow-ink: transparent;
   }
 

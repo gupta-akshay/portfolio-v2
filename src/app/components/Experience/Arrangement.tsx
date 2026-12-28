@@ -68,7 +68,8 @@ export default function Arrangement({ lanes, years }: ArrangementProps) {
                       id={`role-tab-${clip.id}`}
                       type='button'
                       role='tab'
-                      aria-label={`${clip.position}, ${lane.company}`}
+                      // Starts with the text on screen, so voice control finds it
+                      aria-label={`${clip.label}: ${clip.position}, ${lane.company}`}
                       aria-selected={clip.id === activeId}
                       aria-controls={`role-panel-${clip.id}`}
                       tabIndex={clip.id === activeId ? 0 : -1}

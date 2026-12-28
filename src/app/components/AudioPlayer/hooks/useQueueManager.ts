@@ -50,16 +50,14 @@ export const useQueueManager = (tracks: Track[]) => {
   };
 
   // Toggle shuffle mode. An empty queue (after a reload or a shared link) would
-  // leave nothing to shuffle, so fill it with every other track.
+  // leave nothing to shuffle, so fill it with the rest of the list playback
+  // started from, or with every other track when that list held only this one.
   const toggleShuffle = (currentIndex: number | null) => {
     if (!isShuffleActive) {
-      setQueue((current) =>
-        shuffled(
-          current.length > 0
-            ? current
-            : tracks.filter((_, i) => i !== currentIndex)
-        )
-      );
+      const others = tracks.filter((_, i) => i !== currentIndex);
+      const inScope = others.filter(({ id }) => !scope || scope.has(id));
+      const rest = inScope.length > 0 ? inScope : others;
+      setQueue((current) => shuffled(current.length > 0 ? current : rest));
     }
     setIsShuffleActive(!isShuffleActive);
   };

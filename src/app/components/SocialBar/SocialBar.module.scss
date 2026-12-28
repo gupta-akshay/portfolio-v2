@@ -27,9 +27,12 @@
 
   --flood: #{$px-theme};
 
-  // The amber would swallow a coloured brand mark
-  &:hover .icon {
-    color: $px-black !important;
+  // The amber would swallow a coloured brand mark. Touch screens keep `:hover`
+  // after a tap but get no amber, so there the mark keeps its colour.
+  @media (hover: hover) {
+    &:hover .icon {
+      color: $px-black !important;
+    }
   }
 }
 
