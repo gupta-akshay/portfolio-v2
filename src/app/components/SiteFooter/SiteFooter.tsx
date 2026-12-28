@@ -30,6 +30,7 @@ export default function SiteFooter() {
           <a href={`mailto:${contactContent.emails[0]}`}>
             {contactContent.emails[0]}
           </a>
+          <Link href='/how-it-works'>How this site works</Link>
           {/* oxlint-disable-next-line next/no-html-link-for-pages -- a feed, not a page */}
           <a href='/feed.xml'>RSS</a>
         </p>

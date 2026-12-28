@@ -2,7 +2,7 @@ export const metadata = {
     title: 'Postgres MCP in Go - Giving Claude Code a Live Line to Your Database',
     slug: 'postgres-mcp-server',
     publishedAt: '2026-04-21',
-    modifiedAt: '2026-06-30',
+    modifiedAt: '2026-12-28',
     categories: ['go', 'postgres', 'mcp', 'ai-tooling'],
     coverImage: '/images/blog/postgres-mcp-server.webp',
     coverImageAlt: 'Postgres MCP in Go - Giving Claude Code a Live Line to Your Database',
@@ -41,6 +41,54 @@ Translated into actual conversations, that means you can just say things like:
 
 …and the assistant does the work instead of handing you a snippet to paste.
 
+## A real before and after
+
+This is recorded output, not a mock-up. The database is a sample shop on PostgreSQL 17 with 50,000 users and 1 million orders, about 10% of them open. The query asks for one user's open orders, and `orders` has no index that helps.
+
+First, ask `explain_query` about an index that does not exist:
+
+```json
+{
+  "query": "SELECT * FROM orders WHERE user_id = 4217 AND status = 'open'",
+  "hypothetical_indexes": ["CREATE INDEX ON orders (user_id, status)"]
+}
+```
+
+The server returns both plans. Here is the answer, cut down to the fields that matter:
+
+```json
+{
+  "base_plan": {
+    "plan": {
+      "Node Type": "Gather",
+      "Plans": [{ "Node Type": "Seq Scan", "Relation Name": "orders" }]
+    },
+    "total_cost": 15584.2
+  },
+  "hypo_plan": {
+    "plan": {
+      "Node Type": "Index Scan",
+      "Index Cond": "((user_id = 4217) AND (status = 'open'::text))"
+    },
+    "total_cost": 12.09
+  },
+  "improvement_factor": 1289.0157154673284
+}
+```
+
+The planner expects the index to make this query about 1,289 times cheaper. But cost is an estimate in the planner's own units, not time. So the next step was to create the index for real and run `explain_query` with `analyze` turned on, 31 times before and 31 times after:
+
+| | No index | With the index |
+|---|---|---|
+| Plan | Parallel Seq Scan | Index Scan |
+| Estimated cost | 15,584 | 12 |
+| Pages read, all from memory | 8,334 | 5 |
+| Median execution time | 11.7 ms | 0.003 ms |
+
+Without the index, PostgreSQL read all 1 million orders to return two. The simulation had predicted the right plan and nearly the right cost before anything was built.
+
+Read the times as a best case. The whole table was in memory on a laptop, and execution time leaves out planning and the trip back to the client. The index is not free either: it takes 14 MB, and every new order has to update it.
+
 ## How it works
 
 ```mermaid
@@ -59,26 +107,11 @@ Zooming into the server itself, each layer has one job:
 - **Transport** - two MCP transports are supported. `stdio` is the default: the assistant spawns the binary per session, which is great for local dev. `SSE` runs the same binary as a long-lived HTTP server so multiple clients can share it.
 - **Tool registry** - each of the nine tools is registered with a typed input schema, so the assistant sees proper parameter hints and the server rejects malformed calls before they hit Postgres.
 - **DB layer** - a thin `Querier` interface wraps a `pgxpool.Pool`. Everything else in the codebase depends on the interface, not the pool, which is what makes the unit tests fast and deterministic.
-- **Access modes** - `unrestricted` for local hacking, `restricted` for anything shared. Restricted mode wraps every call in a `READ ONLY` transaction, so write protection is enforced by Postgres itself, not by hopeful string matching.
+- **Access modes** - `unrestricted` for local hacking, `restricted` for anything shared. Restricted mode runs your SQL in a `READ ONLY` transaction, so write protection is enforced by Postgres itself, not by hopeful string matching. A `DELETE` hidden inside a `WITH` query comes back as `cannot execute SELECT in a read-only transaction`, and the rows are still there.
 - **Index advisor** - the `analyze_*_indexes` tools implement a greedy Database Tuning Advisor: enumerate candidate indexes, ask the planner (via `hypopg`) how much each one would save, keep the winner, repeat until cost stops dropping.
 - **Health checks** - seven independent checks run in parallel goroutines and merge into a single report, so `analyze_db_health` feels instant even against a real database.
 
-A typical tool call looks like this on the wire:
-
-```json
-// request from the assistant
-{
-  "tool": "explain_query",
-  "arguments": {
-    "sql": "SELECT * FROM orders WHERE user_id = $1 AND status = 'open'",
-    "hypothetical_indexes": [
-      { "table": "orders", "columns": ["user_id", "status"] }
-    ]
-  }
-}
-```
-
-The server runs the `EXPLAIN` inside a transaction that creates the hypothetical index, captures the plan, rolls back, and returns JSON the assistant can reason about.
+A hypothetical index exists only inside one database session. So for a simulation the server holds on to a single connection, creates the index with `hypopg`, captures the plan and resets it. Your schema never changes.
 
 ## Running it locally
 

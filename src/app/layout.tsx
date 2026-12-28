@@ -77,7 +77,7 @@ export const metadata: Metadata = {
   },
 };
 
-const themeInitScript = `try{var t=localStorage.getItem('theme');if(t==='theme-light'){document.documentElement.classList.add('theme-light');if(document.body)document.body.classList.add('theme-light')}}catch(e){}`;
+const themeInitScript = `try{var t=localStorage.getItem('theme');if(t?t==='theme-light':matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.classList.add('theme-light');if(document.body)document.body.classList.add('theme-light')}}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -85,6 +85,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
+    // First visits follow the device; a stored choice wins after that.
     // themeInitScript adds `theme-light` to <html>/<body> before hydration to
     // avoid a flash of the wrong theme, so React must tolerate the difference.
     <html lang='en' data-scroll-behavior='smooth' suppressHydrationWarning>
