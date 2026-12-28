@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import type { ReactNode } from 'react';
 
 // Every route's opengraph-image renders the same neo-brutalist slab: flat ink
 // canvas, a bordered card sitting on a hard white offset shadow, an amber label
@@ -23,11 +24,13 @@ const fonts = [
   { name: 'Space Mono', data: fontFile('SpaceMono-700'), weight: 700 },
 ] as const;
 
-interface OgCard {
+export interface OgCard {
   title: string;
   subtitle?: string;
   /** Third line, dimmer than the subtitle */
   note?: string;
+  /** A chart under the copy, set in bold Space Mono. */
+  figure?: ReactNode;
   footer: string;
   /** Chip text. Defaults to the footer's path segment — /blog renders BLOG */
   label?: string;
@@ -37,6 +40,7 @@ export async function renderOg({
   title,
   subtitle,
   note,
+  figure,
   footer,
   label = footer.split('/')[1]?.toUpperCase() || 'HOME',
 }: OgCard) {
@@ -81,23 +85,26 @@ export async function renderOg({
           border: '3px solid #ffffff',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignSelf: 'flex-start',
-            padding: '8px 16px',
-            background: '#fbbf24',
-            color: '#000000',
-            border: '2px solid #ffffff',
-            boxShadow: '4px 4px 0 #ffffff',
-            fontFamily: 'Space Mono',
-            fontSize: 20,
-            fontWeight: 700,
-            letterSpacing: '0.12em',
-          }}
-        >
-          {label}
-        </div>
+        {/* A chart needs the room, and the footer names the section anyway */}
+        {!figure && (
+          <div
+            style={{
+              display: 'flex',
+              alignSelf: 'flex-start',
+              padding: '8px 16px',
+              background: '#fbbf24',
+              color: '#000000',
+              border: '2px solid #ffffff',
+              boxShadow: '4px 4px 0 #ffffff',
+              fontFamily: 'Space Mono',
+              fontSize: 20,
+              fontWeight: 700,
+              letterSpacing: '0.12em',
+            }}
+          >
+            {label}
+          </div>
+        )}
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div
@@ -140,6 +147,20 @@ export async function renderOg({
               }}
             >
               {note}
+            </div>
+          )}
+
+          {figure && (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                marginTop: 28,
+                fontFamily: 'Space Mono',
+                fontWeight: 700,
+              }}
+            >
+              {figure}
             </div>
           )}
         </div>
