@@ -31,14 +31,17 @@ export const workContent = {
           },
           {
             tool: 'explain_query',
-            does: 'Plans the query as if the index existed, then rolls back.',
+            does: 'Plans the query as if the index existed. On a million sample orders, the cost fell from 15,584 to 12.',
           },
         ],
       },
       {
         question: 'Why is this query slow?',
         calls: [
-          { tool: 'explain_query', does: 'Runs EXPLAIN (ANALYZE) on it.' },
+          {
+            tool: 'explain_query',
+            does: 'Runs EXPLAIN (ANALYZE) on it. The sample query read a million rows to return two.',
+          },
           {
             tool: 'analyze_query_indexes',
             does: 'Asks the planner what each candidate index would save.',

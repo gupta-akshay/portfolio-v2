@@ -41,7 +41,7 @@
 // enough for the longest answer: switching questions must not move the page.
 .session {
   flex: 1;
-  min-height: 354px;
+  min-height: 372px;
   margin-block: 8px;
   background: $px-bg-3;
   border: $bd-thick solid var(--ink);
@@ -115,7 +115,7 @@
   }
 
   @include down-sm {
-    min-height: 484px;
+    min-height: 548px;
   }
 }
 
