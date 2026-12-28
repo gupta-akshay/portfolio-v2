@@ -1,7 +1,5 @@
 import * as Sentry from '@sentry/nextjs';
 
-const isProd = process.env.NODE_ENV === 'production';
-
 function pickError(args: unknown[]): Error {
   const found = args.find((a) => a instanceof Error);
   if (found instanceof Error) return found;
@@ -22,14 +20,14 @@ function pickError(args: unknown[]): Error {
 
 export const logger = {
   error(...args: unknown[]): void {
-    if (isProd) {
+    if (Sentry.isEnabled()) {
       Sentry.captureException(pickError(args), { extra: { args } });
     } else if (typeof console !== 'undefined') {
       console.error(...args);
     }
   },
   warn(...args: unknown[]): void {
-    if (isProd) {
+    if (Sentry.isEnabled()) {
       Sentry.captureMessage(
         args
           .map((a) =>
