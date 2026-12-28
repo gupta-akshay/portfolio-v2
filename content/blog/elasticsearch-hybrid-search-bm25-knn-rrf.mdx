@@ -1,7 +1,10 @@
+import HybridSearch from '@/app/components/HybridSearch/HybridSearchLazy';
+
 export const metadata = {
   title: 'Hybrid Search in Elasticsearch: Combining BM25 and kNN with RRF',
   slug: 'elasticsearch-hybrid-search-bm25-knn-rrf',
   publishedAt: '2026-07-27',
+  modifiedAt: '2026-12-28',
   categories: ['elasticsearch', 'semantic-search', 'rag', 'performance'],
   coverImage: '/images/blog/elasticsearch-hybrid-search-bm25-knn-rrf.webp',
   coverImageAlt:
@@ -11,7 +14,7 @@ export const metadata = {
     avatar: '/images/blog-author.webp',
   },
   excerpt:
-    'Build hybrid Elasticsearch retrieval by generating BM25 and kNN candidates independently, then combining their ranks with Reciprocal Rank Fusion.',
+    'Merge BM25 and kNN results yourself in an interactive ranking, then build the same thing in Elasticsearch with Reciprocal Rank Fusion.',
 };
 
 Semantic search is good at matching meaning. Lexical search is good at matching the words a user actually typed.
@@ -23,6 +26,16 @@ A search for `SAML error AADSTS50011` contains an exact identifier that lexical 
 In my earlier article on [embeddings and k-nearest-neighbor search](/blog/building-smart-search-how-embeddings-and-knn-make-search-feel-human), I focused on the semantic side. In the [RAG support chatbot article](/blog/building-a-rag-powered-support-chatbot-in-24-hours-of-hackathon), I combined text retrieval with vector scoring. This article takes the next step: produce lexical and semantic candidate lists independently, then fuse their ranks with Reciprocal Rank Fusion, or RRF.
 
 The examples below target the Elasticsearch 9.x retriever API documented on July 27, 2026. If you operate an 8.x cluster, check the documentation for your exact minor version before copying the request shape.
+
+## Merge two lists first
+
+Each search below has one right answer, marked wherever it appears. BM25 ranks the titles by shared words and kNN ranks them by meaning. RRF then gives each title `1 / (rank_constant + position)` for every list it appears in and adds those up. Move the slider to trust one list more, and try to get all three right answers to first place.
+
+<HybridSearch />
+
+You can't. The error code needs more BM25, the reworded search needs more kNN, and no setting here satisfies both. What equal weights do give you is every right answer in the top two. Neither list manages that alone: BM25 never finds the third one, and kNN puts the error code fifth.
+
+The third search also shows a limit. One weak word match ties with the best semantic match, because RRF sees positions and not how good a match was.
 
 ## Why BM25 and kNN belong in the same retrieval pipeline
 
@@ -187,6 +200,8 @@ For a RAG system, enforce authorization before fusion and before any passage rea
 The current RRF retriever supports weights on child retrievers. [Elastic's retriever examples include weighted RRF requests](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/retrievers/retrievers-examples).
 
 That does not mean a production system should immediately assign `2.0` to semantic search because it feels more sophisticated. Begin with equal influence and compare the result against a judged query set. Add weights only when the evidence supports a persistent imbalance.
+
+The ranking at the top of this article shows why. Leaning either way fixes one search and leaves another behind, so weights tuned on the search in front of you are a guess about all the others.
 
 A useful evaluation set should contain different retrieval behaviors:
 

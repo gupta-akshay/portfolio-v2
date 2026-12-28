@@ -92,45 +92,13 @@
     // Half a thumb each side, so the thumb's middle sits under the playhead
     width: calc(100% + var(--thumb));
     margin-inline: calc(var(--thumb) / -2);
-    height: 44px;
-    appearance: none;
-    background: none;
-    cursor: pointer;
-
-    @mixin rail {
-      height: 8px;
-      background: linear-gradient(
+    @include figure-range(
+      linear-gradient(
         to right,
         $px-violet calc(var(--at) * 100%),
         var(--rule) calc(var(--at) * 100%)
-      );
-    }
-
-    @mixin thumb {
-      width: var(--thumb);
-      height: 24px;
-      border: none;
-      border-radius: 0;
-      background: var(--ink);
-    }
-
-    &::-webkit-slider-runnable-track {
-      @include rail;
-    }
-
-    &::-moz-range-track {
-      @include rail;
-    }
-
-    &::-webkit-slider-thumb {
-      @include thumb;
-      appearance: none;
-      margin-top: -8px;
-    }
-
-    &::-moz-range-thumb {
-      @include thumb;
-    }
+      )
+    );
   }
 }
 
