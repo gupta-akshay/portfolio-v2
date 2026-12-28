@@ -43,7 +43,9 @@
 
 .back {
   display: inline-block;
-  margin-bottom: 24px;
+  // 44px tall to tap, without moving anything
+  margin-block: -12px 12px;
+  padding-block: 12px;
   font-family: $px-font-mono;
   font-size: $fs-meta;
   font-weight: $fw-bold;
@@ -111,6 +113,10 @@
     &:hover {
       background: $px-theme;
       color: $px-black;
+    }
+
+    @include down-sm {
+      padding-block: 10px;
     }
   }
 }

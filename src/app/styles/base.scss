@@ -41,6 +41,9 @@
   }
 
   a {
+    // 44px tall to tap, without moving anything
+    margin-block: -12px;
+    padding-block: 12px;
     font-family: $px-font-mono;
     font-size: $fs-meta;
     font-weight: $fw-bold;

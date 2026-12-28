@@ -1,4 +1,5 @@
 @use '../../styles/variables' as *;
+@use '../../styles/mixin' as *;
 
 .toc {
   border: $bd-thick solid var(--ink);
@@ -74,6 +75,10 @@
   color: var(--text);
   font-size: $fs-small;
   line-height: 1.35;
+
+  @include down-sm {
+    padding-block: 13px;
+  }
 
   &:hover {
     color: var(--ink);
