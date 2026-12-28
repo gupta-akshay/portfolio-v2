@@ -15,6 +15,22 @@ export const countKinds = (tracks: Track[]): [TrackKind, number][] =>
     tracks.filter((track) => trackKind(track) === kind).length,
   ]).filter(([, count]) => count > 0);
 
+/**
+ * The nearest track before or after the current one, or null past either end.
+ * `scope` holds the ids playback is limited to; null means the whole list.
+ */
+export const adjacentIndex = (
+  tracks: Track[],
+  currentIndex: number,
+  step: 1 | -1,
+  scope: ReadonlySet<string> | null
+): number | null => {
+  for (let i = currentIndex + step; i >= 0 && i < tracks.length; i += step) {
+    if (!scope || scope.has(tracks[i]!.id)) return i;
+  }
+  return null;
+};
+
 /** Every word of the query must appear somewhere in the track's details. */
 export const filterTracks = (
   tracks: Track[],

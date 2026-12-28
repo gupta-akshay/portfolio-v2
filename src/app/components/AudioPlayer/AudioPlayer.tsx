@@ -100,6 +100,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     queueFrom,
     advanceQueue,
     getNextTrackIndex,
+    getPreviousTrackIndex,
   } = useQueueManager(tracks);
 
   const showToast = (message: string) => {
@@ -185,9 +186,9 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       return;
     }
 
-    if (currentTrackIndex !== null) {
-      setCurrentTrackIndex(Math.max(currentTrackIndex - 1, 0));
-    }
+    if (currentTrackIndex === null) return;
+    const previousIndex = getPreviousTrackIndex(currentTrackIndex);
+    if (previousIndex !== null) setCurrentTrackIndex(previousIndex);
   };
 
   // Wrappers used only for explicit user actions (button / keyboard).

@@ -42,9 +42,10 @@
   color: var(--text);
 }
 
+// Starts low rather than at nothing: the bars must show while they wait a turn
 @keyframes barRise {
   from {
-    transform: scaleY(0);
+    transform: scaleY(0.3);
   }
 }
 
@@ -70,8 +71,6 @@
     background: linear-gradient(var(--ink), var(--ink)) bottom no-repeat;
     background-size: 100% calc(8% + var(--h) * 70% + var(--boost));
     transform-origin: bottom;
-    animation: barRise 0.4s steps(5, end) both;
-    animation-delay: calc(var(--i) * 5ms);
     transition: background-size 0.24s steps(5, end);
   }
 
@@ -113,6 +112,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .bars i {
+    animation: barRise 0.4s steps(5, end) both;
+    animation-delay: calc(var(--i) * 5ms);
+  }
+
   @supports (animation-timeline: scroll()) {
     .bars::after {
       transform: none;

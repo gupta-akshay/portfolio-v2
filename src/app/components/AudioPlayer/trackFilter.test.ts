@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Track } from '@/app/types';
-import { countKinds, filterTracks } from './trackFilter.ts';
+import { adjacentIndex, countKinds, filterTracks } from './trackFilter.ts';
 import { condensePeaks, wavePath } from './utils.ts';
 
 const track = (title: string, type: string, year: number): Track => ({
@@ -40,6 +40,19 @@ test('search needs every word, in any field and any case', () => {
     'Akcent: Stay With Me',
   ]);
   assert.equal(filterTracks(TRACKS, '  ', null).length, TRACKS.length);
+});
+
+test('next and previous stay inside the list playback started from', () => {
+  const akcent = new Set(
+    filterTracks(TRACKS, 'akcent', null).map(({ id }) => id)
+  );
+  assert.equal(adjacentIndex(TRACKS, 1, 1, akcent), 3);
+  assert.equal(adjacentIndex(TRACKS, 3, -1, akcent), 1);
+  assert.equal(adjacentIndex(TRACKS, 1, 1, new Set([TRACKS[1]!.id])), null);
+
+  assert.equal(adjacentIndex(TRACKS, 1, 1, null), 2);
+  assert.equal(adjacentIndex(TRACKS, 3, 1, null), null);
+  assert.equal(adjacentIndex(TRACKS, 0, -1, null), null);
 });
 
 test('small waveforms are stretched to full height and drawn as one path', () => {
