@@ -2,6 +2,7 @@ export const metadata = {
     title: 'Making Search Feel Human with kNN',
     slug: 'building-smart-search-how-embeddings-and-knn-make-search-feel-human',
     publishedAt: '2025-07-05',
+    modifiedAt: '2026-12-28',
     categories: ['semantic-search', 'knn', 'machine-learning', 'embeddings'],
     coverImage: '/images/blog/building-smart-search-how-embeddings-and-knn-make-search-feel-human.webp',
     coverImageAlt: 'Making Search Feel Human with kNN',
@@ -116,17 +117,17 @@ Traditional searches struggle with understanding synonyms and context. kNN with 
 - **Context Awareness**: Matches based on overall meaning, not keyword hits.
 - **Fast and Scalable**: Handles millions of items swiftly.
 
-## Why kNN Beats Cosine Similarity 🚀
+## Why Approximate kNN Beats Comparing Everything 🚀
 
-Cosine similarity works well for comparing a small number of vectors. But once you're dealing with thousands, or millions, of documents, it becomes a bottleneck.
+Cosine similarity scores how close two vectors are. Scoring the query against every document works well for a small set. But once you're dealing with thousands, or millions, of documents, it becomes a bottleneck.
 
-### Cosine Similarity Limitations:
+### Limits of Comparing Every Document:
 
 - **Linear Time Complexity**: It compares the query with every document. Painfully slow.
 - **Memory Intensive**: All embeddings need to be loaded into RAM.
 - **Doesn’t Scale Well**: Every new document adds to the workload.
 
-### Why kNN Wins:
+### Why Approximate kNN Wins:
 
 - **Sub-linear Time**: HNSW allows logarithmic-time searches—significantly faster.
 - **Approximate Matching**: 95% accuracy with 10x speed boost is a win.
@@ -135,10 +136,10 @@ Cosine similarity works well for comparing a small number of vectors. But once y
 
 In our system:
 - **Data Volume**: ~60k documents
-- **kNN Search Time**: &lt;50ms per query
-- **Cosine Similarity**: 3-5 seconds on same dataset, too slow for real-time apps.
+- **Approximate kNN (HNSW)**: &lt;50ms per query
+- **Comparing every document**: 3-5 seconds on the same dataset, too slow for real-time apps.
 
-So while cosine similarity is great for academic demos, kNN with HNSW is what powers production-grade semantic search.
+So while comparing everything is fine for demos, approximate kNN with HNSW is what powers production-grade semantic search.
 
 ## RAG System Integration: Where This Fits In 🔄
 
