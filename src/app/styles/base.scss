@@ -78,9 +78,11 @@
     color 0.1s steps(1, end);
 
   // Hover lifts the slab further off its shadow; pressing drives it down onto it
-  &:not(:disabled):hover {
-    transform: translate(-2px, -2px);
-    box-shadow: $shadow-md;
+  @media (hover: hover) {
+    &:not(:disabled):hover {
+      transform: translate(-2px, -2px);
+      box-shadow: $shadow-md;
+    }
   }
 
   &:not(:disabled):active {
@@ -132,9 +134,11 @@
     transform $dur $ease,
     box-shadow $dur $ease;
 
-  &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: $shadow-sm;
+  @media (hover: hover) {
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: $shadow-sm;
+    }
   }
 
   &:active {

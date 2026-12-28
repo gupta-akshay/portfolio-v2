@@ -87,6 +87,12 @@ export default function ContactFormInteractive() {
 
           if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
+            // Stricter than the browser, which accepts spaces and `a@b`
+            for (const [name, messages] of Object.entries<string[]>(
+              errorData.errors ?? {}
+            )) {
+              setErrors((prev) => ({ ...prev, [name]: messages[0] ?? '' }));
+            }
             throw new Error(
               errorData.message || `HTTP error! status: ${response.status}`
             );
@@ -100,10 +106,14 @@ export default function ContactFormInteractive() {
             setValues(EMPTY);
             return 'Message sent successfully!';
           },
-          error: (error: Error) =>
-            error.message.includes('Too many requests')
-              ? 'Too many requests. Please try again later.'
-              : 'Could not send your message. Please try again, or email me directly.',
+          error: ({ message }: Error) => {
+            if (message.includes('Too many requests')) {
+              return 'Too many requests. Please try again later.';
+            }
+            return message === 'Invalid input'
+              ? 'Please check the marked fields.'
+              : 'Could not send your message. Please try again, or email me directly.';
+          },
         },
         { success: { duration: 3000 } }
       );

@@ -158,7 +158,7 @@ export default function Resume() {
               {resumeData.education.map((edu) => (
                 <div key={edu.institution}>
                   <div className={styles.row}>
-                    <h4>{edu.institution}</h4>
+                    <h3>{edu.institution}</h3>
                     <span className={styles.dates}>{edu.date}</span>
                   </div>
                   <p>

@@ -8,6 +8,11 @@
 
 // --- Flood ---------------------------------------------------
 // Fills with colour from the point where the pointer came in.
+$from-pointer: inset(
+  calc(var(--py, 0.5) * 100%) calc(100% - var(--px, 0.5) * 100%)
+    calc(100% - var(--py, 0.5) * 100%) calc(var(--px, 0.5) * 100%)
+);
+
 .px-btn,
 .flood {
   position: relative;
@@ -19,10 +24,13 @@
     inset: 0;
     z-index: -1;
     background: var(--flood, #{$px-violet});
-    clip-path: inset(
-      calc(var(--py, 0.5) * 100%) calc(100% - var(--px, 0.5) * 100%)
-        calc(100% - var(--py, 0.5) * 100%) calc(var(--px, 0.5) * 100%)
-    );
+    clip-path: $from-pointer;
+  }
+}
+
+@keyframes flood {
+  from {
+    clip-path: $from-pointer;
   }
 }
 
@@ -50,6 +58,14 @@
   .px-btn::before,
   .flood::before {
     transition: clip-path 0.2s steps(6, end);
+  }
+
+  // The way in is an animation: a transition starts from the position before
+  // `:hover`, which is where the pointer last left
+  .px-btn:not(:disabled):hover::before,
+  .flood:hover::before {
+    animation: flood 0.2s steps(6, end);
+    transition: none;
   }
 
   .lean:hover:not(:active) {

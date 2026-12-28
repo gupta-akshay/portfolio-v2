@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '@/app/components/Icon/Icon';
 import { useTheme } from '@/app/context/ThemeContext';
 import styles from './SiteNav.module.scss';
@@ -26,6 +26,7 @@ const SiteNav = () => {
   const pathname = usePathname();
   const [lastPathname, setLastPathname] = useState(pathname);
   const { isLightMode, toggleTheme } = useTheme();
+  const burgerRef = useRef<HTMLButtonElement>(null);
 
   // The nav outlives the page, so any navigation has to close the menu: the
   // links do it themselves, but the browser's back button does not.
@@ -70,10 +71,18 @@ const SiteNav = () => {
   useEffect(() => {
     if (!isMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsMenuOpen(false);
+      if (e.key !== 'Escape') return;
+      setIsMenuOpen(false);
+      burgerRef.current?.focus();
     };
+    // Back can also step between two places on this page
+    const onHashChange = () => setIsMenuOpen(false);
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, [isMenuOpen]);
 
   // The menu is only reachable below 820px; closing it on the way past that
@@ -130,6 +139,7 @@ const SiteNav = () => {
         </div>
 
         <button
+          ref={burgerRef}
           type='button'
           className={styles.burger}
           onClick={() => setIsMenuOpen((open) => !open)}

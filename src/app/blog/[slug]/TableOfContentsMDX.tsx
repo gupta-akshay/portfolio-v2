@@ -89,16 +89,20 @@ const TableOfContentsMDX = ({ headings }: { headings: TOCHeading[] }) => {
         .filter((element): element is HTMLElement => element !== null);
       if (headingElements.length === 0) return;
 
-      // On a tall window two headings can be in the band; the upper one counts
-      const inBand = new Set<string>();
+      // Fires when a heading enters or leaves the band below the nav. The first
+      // one in the band is current, or else the last one scrolled past.
       observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach(({ target, isIntersecting }) => {
-            if (isIntersecting) inBand.add(target.id);
-            else inBand.delete(target.id);
-          });
-          const current = headings.find(({ id }) => inBand.has(id));
-          if (current) setActiveId(current.id);
+        () => {
+          const tops = headingElements.map(
+            (element) => element.getBoundingClientRect().top
+          );
+          const past = tops.findLastIndex((top) => top < 80);
+          const next = tops[past + 1];
+          const isNextInBand =
+            next !== undefined && next <= window.innerHeight * 0.2;
+          setActiveId(
+            headingElements[isNextInBand ? past + 1 : past]?.id ?? ''
+          );
         },
         { rootMargin: '-80px 0px -80% 0px' }
       );

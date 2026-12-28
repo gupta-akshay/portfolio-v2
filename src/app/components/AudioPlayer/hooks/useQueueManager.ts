@@ -17,6 +17,10 @@ export const useQueueManager = (tracks: Track[]) => {
   // Ids of the filtered list playback started from, so it does not run on into
   // tracks the listener filtered out. Null when it started from the full list.
   const [scope, setScope] = useState<ReadonlySet<string> | null>(null);
+  // Whether the queue has held the list being played. From then on an empty queue
+  // is the end of it; before, after a reload or a shared link, tracks play in
+  // list order.
+  const [isListQueued, setIsListQueued] = useState(false);
   const [isShuffleActive, setIsShuffleActive] = useState(false);
   const [isQueueVisible, setIsQueueVisible] = useState(false);
   const queuedTrackIds = new Set(queue.map((track) => track.id));
@@ -49,15 +53,18 @@ export const useQueueManager = (tracks: Track[]) => {
     });
   };
 
-  // Toggle shuffle mode. An empty queue (after a reload or a shared link) would
-  // leave nothing to shuffle, so fill it with the rest of the list playback
-  // started from, or with every other track when that list held only this one.
+  // Toggle shuffle mode. Without a queued list there is nothing to shuffle, so
+  // fill the queue with the rest of the list playback started from, or with every
+  // other track when that list held only this one.
   const toggleShuffle = (currentIndex: number | null) => {
     if (!isShuffleActive) {
       const others = tracks.filter((_, i) => i !== currentIndex);
       const inScope = others.filter(({ id }) => !scope || scope.has(id));
       const rest = inScope.length > 0 ? inScope : others;
-      setQueue((current) => shuffled(current.length > 0 ? current : rest));
+      setQueue((current) =>
+        shuffled(isListQueued && current.length > 0 ? current : rest)
+      );
+      setIsListQueued(true);
     }
     setIsShuffleActive(!isShuffleActive);
   };
@@ -78,6 +85,7 @@ export const useQueueManager = (tracks: Track[]) => {
         ? shuffled(list.filter((track) => track !== picked))
         : list.slice(list.indexOf(picked) + 1)
     );
+    setIsListQueued(true);
   };
 
   const advanceQueue = (count: number) => {
@@ -85,9 +93,8 @@ export const useQueueManager = (tracks: Track[]) => {
   };
 
   /**
-   * Take the next track off the queue, or fall back to the order of the list
-   * playback started from. Null at its end; the current index when the track is
-   * queued after itself.
+   * Take the next track off the queue. Null at the end; the current index when
+   * the track is queued after itself.
    */
   const getNextTrackIndex = (currentIndex: number) => {
     const nextTrack = queue[0];
@@ -97,12 +104,20 @@ export const useQueueManager = (tracks: Track[]) => {
       return index === -1 ? null : index;
     }
 
-    return adjacentIndex(tracks, currentIndex, 1, scope);
+    return isListQueued ? null : adjacentIndex(tracks, currentIndex, 1, scope);
   };
 
-  /** The track before this one in the list playback started from, if any */
-  const getPreviousTrackIndex = (currentIndex: number) =>
-    adjacentIndex(tracks, currentIndex, -1, scope);
+  /**
+   * The track before this one in the list playback started from, if any. This one
+   * goes back on the queue, so that next returns to it.
+   */
+  const getPreviousTrackIndex = (currentIndex: number) => {
+    const previousIndex = adjacentIndex(tracks, currentIndex, -1, scope);
+    if (previousIndex !== null) {
+      setQueue((current) => [tracks[currentIndex]!, ...current]);
+    }
+    return previousIndex;
+  };
 
   return {
     queue,

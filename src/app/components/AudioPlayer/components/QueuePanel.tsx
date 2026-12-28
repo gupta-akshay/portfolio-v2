@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Icon from '@/app/components/Icon/Icon';
 import { Track } from '@/app/types';
 import { formatTime } from '../utils';
@@ -17,6 +17,9 @@ interface QueuePanelProps {
   onReorderQueue: (fromIndex: number, toIndex: number) => void;
 }
 
+/** The closed drawer is inert, which would drop keyboard focus */
+const focusToggle = () => document.getElementById('queue-toggle')?.focus();
+
 const QueuePanel: React.FC<QueuePanelProps> = ({
   isVisible,
   queueTracks,
@@ -29,6 +32,17 @@ const QueuePanel: React.FC<QueuePanelProps> = ({
 }) => {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isVisible) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      onClose();
+      focusToggle();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isVisible, onClose]);
 
   const handleDrop = (e: React.DragEvent, index: number) => {
     e.preventDefault();
@@ -63,8 +77,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({
           type='button'
           onClick={() => {
             onClose();
-            // The closed drawer is inert, which would drop keyboard focus
-            document.getElementById('queue-toggle')?.focus();
+            focusToggle();
           }}
           aria-label='Close queue'
         >
@@ -127,7 +140,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({
           })
         ) : (
           <p className={styles.queueEmpty}>
-            Queue is empty — tracks play in list order.
+            Queue is empty. Pick a track to fill it.
           </p>
         )}
       </div>

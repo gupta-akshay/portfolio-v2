@@ -20,7 +20,7 @@ export default function RouteError({ error, reset }: RouteErrorProps) {
     <div className={styles.container} role='alert'>
       <div className={`slab ${styles.card}`}>
         <p className={styles.kicker}>Something broke</p>
-        <h2 className={styles.title}>This page hit an error</h2>
+        <h1 className={styles.title}>This page hit an error</h1>
         <p>An unexpected error occurred while rendering this page.</p>
         {error.digest ? (
           <p className={styles.digest}>

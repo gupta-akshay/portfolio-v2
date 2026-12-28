@@ -17,6 +17,11 @@
     letter-spacing: $track-label;
     text-transform: uppercase;
     cursor: pointer;
+
+    // Safari's own triangle, next to the plus
+    &::-webkit-details-marker {
+      display: none;
+    }
   }
 
   summary::after {

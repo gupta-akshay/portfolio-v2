@@ -119,6 +119,7 @@
   justify-content: space-between;
   gap: 4px 20px;
 
+  h3,
   h4 {
     font-size: 20px;
     letter-spacing: $track-display;
@@ -217,6 +218,7 @@
   .row {
     break-after: avoid;
 
+    h3,
     h4 {
       font-size: 12pt;
     }

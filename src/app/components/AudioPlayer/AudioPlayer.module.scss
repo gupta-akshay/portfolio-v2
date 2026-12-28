@@ -502,10 +502,17 @@
   button {
     @include icon-button;
 
-    &:hover,
     &[aria-pressed='true'] {
       background: $px-black;
       color: $px-theme;
+    }
+
+    // Touch screens keep `:hover` after a tap, so shuffle would still look on
+    @media (hover: hover) {
+      &:hover {
+        background: $px-black;
+        color: $px-theme;
+      }
     }
   }
 

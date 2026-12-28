@@ -33,12 +33,14 @@
     transform $dur $ease,
     box-shadow $dur $ease;
 
-  &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: $shadow-sm;
+  @media (hover: hover) {
+    &:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: $shadow-sm;
 
-    .emoji {
-      transform: scale(1.25) rotate(-8deg);
+      .emoji {
+        transform: scale(1.25) rotate(-8deg);
+      }
     }
   }
 
@@ -82,7 +84,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.error {
+// Two classes, to win over the article's own paragraph margins
+.reactions .error {
   margin-top: 16px;
   color: var(--ink);
   font-size: $fs-body;
