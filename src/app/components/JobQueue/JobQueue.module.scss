@@ -1,0 +1,273 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixin' as *;
+
+.queue {
+  // Compact chips: the lanes need the width more than the buttons do
+  --chip-pad: 12px;
+  --thumb: 12px;
+  margin-block: 2rem 2.5rem;
+  font-size: $fs-body;
+  line-height: 1.5;
+
+  figcaption {
+    margin-top: 16px;
+    font-size: $fs-small;
+  }
+
+  @include down-sm {
+    --chip-pad: 3px; // Three claim buttons fit one row at 360px
+    --thumb: 20px;
+    display: flex;
+    flex-direction: column;
+
+    figcaption {
+      order: 1;
+    }
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  span {
+    margin-right: 4px;
+    font-family: $px-font-mono;
+    font-size: $fs-meta;
+  }
+
+  @include down-sm {
+    > div {
+      width: 100%;
+    }
+
+    button {
+      flex: 1 0 auto;
+      justify-content: center;
+    }
+  }
+}
+
+.headline {
+  display: block;
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: $fs-lead;
+  font-weight: $fw-bold;
+
+  @include down-sm {
+    margin-bottom: 12px;
+  }
+}
+
+.reason {
+  display: block;
+  // The longest text, so the chart below does not move when it changes
+  min-height: 2lh;
+  margin-bottom: 16px;
+
+  // Below the chart on phones, so one screen holds the buttons and the chart
+  @include down-sm {
+    order: 1;
+    min-height: 0;
+    margin-block: 16px 0;
+  }
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+
+  input {
+    // Half a thumb each side, so the thumb's middle sits under the playhead
+    width: calc(100% + var(--thumb));
+    margin-inline: calc(var(--thumb) / -2);
+    height: 44px;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+
+    @mixin rail {
+      height: 8px;
+      background: linear-gradient(
+        to right,
+        $px-violet calc(var(--at) * 100%),
+        var(--rule) calc(var(--at) * 100%)
+      );
+    }
+
+    @mixin thumb {
+      width: var(--thumb);
+      height: 24px;
+      border: none;
+      border-radius: 0;
+      background: var(--ink);
+    }
+
+    &::-webkit-slider-runnable-track {
+      @include rail;
+    }
+
+    &::-moz-range-track {
+      @include rail;
+    }
+
+    &::-webkit-slider-thumb {
+      @include thumb;
+      appearance: none;
+      margin-top: -8px;
+    }
+
+    &::-moz-range-thumb {
+      @include thumb;
+    }
+  }
+}
+
+.lane {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+
+  > button {
+    justify-content: center;
+  }
+}
+
+.track {
+  position: relative;
+  border-bottom: 1px solid var(--rule);
+
+  // The playhead, one piece per lane
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto -5px calc(var(--at) * 100%);
+    width: 3px;
+    margin-left: -1px;
+    background: $px-violet;
+  }
+}
+
+.block {
+  position: absolute;
+  inset: 6px auto 6px calc(var(--from) * 100%);
+  width: calc((var(--to) - var(--from)) * 100%);
+  display: flex;
+  flex-wrap: wrap;
+  place-content: flex-start center;
+  align-items: center;
+  overflow: hidden;
+  font-family: $px-font-mono;
+  font-size: $fs-meta;
+  font-weight: $fw-bold;
+  line-height: 1;
+
+  // A number too wide for its block wraps below this and out of sight, so job
+  // 10 never reads as job 1
+  &::before {
+    content: '';
+    height: 100%;
+  }
+}
+
+.mark {
+  &[data-look='claim'] {
+    background: $px-theme;
+  }
+
+  &[data-look='run'] {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+
+  &[data-look='repeat'] {
+    background: $px-error;
+    color: $px-black;
+  }
+
+  &[data-look='wait'] {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--ink) 0 2px,
+      transparent 2px 6px
+    );
+  }
+
+  &[data-look='stuck'] {
+    border: $bd-thin dashed $px-error;
+    color: var(--ink);
+  }
+}
+
+// One cell per row of the table, coloured by its status
+.jobs {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 16px;
+  font-family: $px-font-mono;
+  font-size: $fs-meta;
+  font-weight: $fw-bold;
+
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 36px;
+    border: $bd-thin dashed var(--ink);
+    color: var(--ink);
+  }
+
+  > [data-status='running'] {
+    border-style: solid;
+    background: $px-theme;
+    color: $px-black;
+  }
+
+  > [data-status='done'] {
+    border-style: solid;
+    background: var(--ink);
+    color: var(--canvas);
+  }
+
+  > [data-repeated='true'] {
+    border-style: solid;
+    background: $px-error;
+    color: $px-black;
+  }
+
+  @include down-sm {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 16px;
+  font-size: $fs-small;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  i {
+    width: 20px;
+    height: 16px;
+  }
+}
