@@ -8,6 +8,8 @@ export interface Track {
   path: string;
   /** Exact length in seconds, precomputed by scripts/generate-track-peaks.mjs */
   duration?: number;
+  /** Base64 peaks condensed to WAVE_BARS bytes, for its list row */
+  wave?: string;
   originalArtist?: string;
   name?: string;
   type?: string;
@@ -20,5 +22,5 @@ export type ThemeMode = 'light' | 'dark';
 export interface ThemeContextType {
   isLightMode: boolean;
   mode: ThemeMode;
-  toggleTheme: () => void;
+  toggleTheme: (event: React.MouseEvent<HTMLElement>) => void;
 }

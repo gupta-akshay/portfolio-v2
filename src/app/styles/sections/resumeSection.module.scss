@@ -1,410 +1,241 @@
 @use '../variables' as *;
+@use '../mixin' as *;
 
-$border-subtle: $px-ink;
-$shadow-btn-theme: 4px 4px 0 var(--shadow-ink);
-$shadow-btn-theme-hover: 6px 6px 0 var(--shadow-ink);
-
-// The resume reads as a single document column
-.resumePageHeader {
-  max-width: 880px;
-  margin: 0 auto 48px;
-  display: flex;
-  justify-content: space-between;
-  // Download action sits beside the identity block, vertically centred against it
-  align-items: center;
-  gap: 24px;
-  flex-wrap: nowrap;
-
-  // Only stack once there genuinely isn't room
-  @media (max-width: 640px) {
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
+.headline {
+  color: var(--ink);
+  font-size: $fs-lead;
+  font-weight: $fw-bold;
+  letter-spacing: $track-display;
 }
 
-.resumeEyebrow {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: $px-theme;
-  margin-bottom: 12px;
-}
-
-.resumeContactHeader {
-  min-width: 0;
-}
-
-.resumeName {
-  font-size: clamp(34px, 4vw, 48px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: $px-white;
-  margin: 0 0 8px;
-}
-
-.resumeHeadline {
-  font-size: 17px;
-  color: $px-body;
-  margin: 0 0 8px;
-}
-
-.resumeContact {
+.contact {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  color: $px-body;
-
-  // Separate the entries with the design's middle dots
-  > * + *::before {
-    content: '·';
-    margin-right: 8px;
-    color: $px-body;
-  }
+  gap: 4px 20px;
+  // Breaks after the email address, never leaving one link alone
+  max-width: 420px;
+  margin: 8px 0 24px;
+  font-size: $fs-body;
 
   a {
-    color: $px-theme;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
 
-    &:hover {
-      color: #ffcf4d;
+// Titles hold their place in the margin while their section scrolls past
+.section {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px $gap-column;
+  padding-block: 40px 56px;
+  border-top: $bd-thick solid var(--ink);
+
+  > h2 {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+    font-size: $fs-h3;
+    text-transform: uppercase;
+  }
+
+  @include down-md {
+    grid-template-columns: 1fr;
+    padding-block: 32px 40px;
+
+    > h2 {
+      position: static;
     }
   }
 }
 
-.resumeActions {
-  flex-shrink: 0;
-
-  .px-btn,
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 22px;
-    border-radius: 0;
-    background: $px-theme;
-    color: $px-dark;
-    font-weight: 600;
-    font-size: 15px;
-    box-shadow: $shadow-btn-theme;
-    transition: all 0.2s ease-in-out;
-
-    &:hover {
-      color: $px-dark;
-      box-shadow: $shadow-btn-theme-hover;
-      transform: translateY(-2px);
-    }
-  }
-}
-
-.resumeSection {
-  max-width: 880px;
-  margin: 0 auto 56px;
-}
-
-.resumeSectionTitle {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: $px-white;
-  margin: 0 0 20px;
-}
-
-.resumeSummaryText {
-  font-size: 16px;
-  line-height: 1.75;
-  color: $px-body;
-  margin: 0;
-  padding: 24px;
-  border-radius: 0;
-  background: $px-dark;
-  border: 1px solid $border-subtle;
+.summary {
+  color: var(--ink);
+  font-size: $fs-lead;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
-/* ------------------------------------------------------------------ skills */
-
-.skillsGrid {
-  margin: 0;
-  font-size: 15px;
-}
-
-.skillRow {
+.skills > div {
   display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 10px 20px;
-  margin-bottom: 10px;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 4px 24px;
+  padding-block: 12px;
+
+  & + div {
+    border-top: 1px solid var(--rule);
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  dt {
+    color: var(--ink);
+    font-weight: $fw-bold;
+  }
+
+  @include down-sm {
+    grid-template-columns: 1fr;
+  }
 }
 
-.skillLabel {
-  color: $px-theme;
-  font-weight: 600;
-  margin: 0;
+.company + .company {
+  margin-top: 56px;
 }
 
-.skillDetails {
-  color: $px-body;
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* -------------------------------------------------------------- experience */
-
-.companyBlock {
-  margin: 24px 0 40px;
-}
-
-.companyHeaderRow {
+.companyHeader {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
   flex-wrap: wrap;
-}
+  align-items: center;
+  gap: 8px 16px;
 
-.companyName {
-  font-size: 19px;
-  font-weight: 600;
-  color: $px-white;
-  margin: 0;
-}
+  h3 {
+    font-size: $fs-h3;
+    line-height: 1.1;
+    letter-spacing: $track-tight;
+  }
 
-.companyLocation {
-  font-size: 14px;
-  color: $px-body;
+  span {
+    padding: 4px 12px;
+    border: $bd-thin solid var(--ink);
+    color: var(--ink);
+    font-family: $px-font-mono;
+    font-size: $fs-meta;
+    font-weight: $fw-bold;
+  }
 }
 
 .companySummary {
-  font-size: 14px;
-  color: $px-body;
-  margin: 6px 0 0;
-  font-style: italic;
+  max-width: 72ch;
+  margin-top: 12px;
+  text-wrap: pretty;
 }
 
-.roleBlock {
-  margin-top: 22px;
-  padding-left: 18px;
-  border-left: #{$bd-thick} solid #{$px-theme};
-}
-
-.roleHeaderRow {
+.row {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+
+  h3,
+  h4 {
+    font-size: 20px;
+    letter-spacing: $track-display;
+  }
 }
 
-.roleTitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: $px-white;
-  margin: 0;
+.dates {
+  color: var(--accent-text);
+  font-family: $px-font-mono;
+  font-size: $fs-small;
+  font-weight: $fw-bold;
 }
 
-.roleDates {
-  font-size: 13px;
-  color: $px-theme;
-  font-weight: 600;
-}
+.role {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: $bd-thin solid var(--ink);
 
-.bulletList {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  ul {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    padding-left: 20px;
+    list-style: square;
+  }
 
   li {
-    font-size: 15px;
+    max-width: 78ch;
+    padding-left: 4px;
     line-height: 1.65;
-    color: $px-body;
     text-wrap: pretty;
 
     &::marker {
-      color: $px-theme;
+      color: var(--accent-text);
     }
   }
-}
 
-/* --------------------------------------------------------------- education */
-
-.eduBlock {
-  margin-bottom: 24px;
-}
-
-.eduHeaderRow {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.eduInstitution {
-  font-size: 17px;
-  font-weight: 600;
-  color: $px-white;
-  margin: 0;
-}
-
-.eduDate {
-  font-size: 13px;
-  color: $px-theme;
-  font-weight: 600;
-}
-
-.eduDegree {
-  font-size: 15px;
-  color: $px-body;
-  margin: 6px 0 0;
-}
-
-.eduLocation {
-  color: rgba($px-white, 0.45);
-  font-size: 0.85rem;
-  margin: 0;
-}
-
-@media (max-width: 640px) {
-  .skillRow {
-    grid-template-columns: 1fr;
-    gap: 2px;
+  strong {
+    color: var(--ink);
+    background: linear-gradient($px-theme, $px-theme) 0 100% / 100% 3px
+      no-repeat;
+    padding-bottom: 1px;
   }
 }
 
-/* ---------------------------------------------------------- theme overrides */
-
-:global(body.theme-light) {
-  .resumeName,
-  .resumeSectionTitle,
-  .companyName,
-  .roleTitle,
-  .eduInstitution {
-    color: $px-dark;
-  }
-
-  .resumeHeadline,
-  .resumeContact,
-  .resumeSummaryText,
-  .skillDetails,
-  .companyLocation,
-  .companySummary,
-  .eduDegree,
-  .bulletList li {
-    color: $px-body-light;
-  }
-
-  .resumeSummaryText {
-    background: $px-gray;
-    border-color: rgba($px-dark, 0.1);
-  }
-
-  .eduLocation {
-    color: rgba($px-dark, 0.55);
-  }
-}
-
-// ============================================================
-// PRINT STYLES
-// ============================================================
 @media print {
-  :global(.fixed-controls) {
-    display: none !important;
-  }
+  .resume {
+    font-size: 10.5pt;
 
-  :global(.main-right) {
-    width: 100% !important;
-    position: static !important;
-    height: auto !important;
-  }
+    h1 {
+      font-size: 30pt;
+    }
 
-  :global(.pp-section) {
-    background: #fff !important;
-    min-height: unset !important;
-    overflow: visible !important;
-    padding-top: 0 !important;
-  }
+    // Name, headline, then every contact detail on one line
+    header {
+      display: block;
+      margin-bottom: 16px;
 
-  :global(.pp-scrollable) {
-    overflow: visible !important;
-  }
-
-  :global(.route-shell) {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin-bottom: 12px !important;
-  }
-
-  .resumeActions {
-    display: none !important;
-  }
-
-  .resumePageHeader {
-    margin-bottom: 16px;
-  }
-
-  .resumeEyebrow {
-    color: #8a6a12 !important;
-  }
-
-  .resumeName,
-  .companyName,
-  .roleTitle,
-  .eduInstitution {
-    color: #000 !important;
-  }
-
-  .resumeHeadline,
-  .skillLabel,
-  .roleDates,
-  .eduDate {
-    color: #8a6a12 !important;
-  }
-
-  .resumeSummaryText,
-  .skillDetails,
-  .companyLocation,
-  .companySummary,
-  .bulletList li,
-  .eduDegree,
-  .eduLocation {
-    color: #333 !important;
-  }
-
-  .resumeSummaryText {
-    background: transparent !important;
-    border-color: #ddd !important;
-  }
-
-  .resumeContact {
-    a,
-    span {
-      color: #333 !important;
+      > div {
+        max-width: none;
+      }
     }
   }
 
-  .resumeSectionTitle {
-    color: #000 !important;
-    page-break-after: avoid;
+  .contact {
+    max-width: none;
+    margin: 4px 0 0;
   }
 
-  .companyBlock {
-    border-bottom-color: #ddd !important;
+  // Paper is narrower than the phone breakpoint, but fits both columns
+  .skills > div {
+    grid-template-columns: 120px minmax(0, 1fr);
+    padding-block: 2px;
+    border: 0;
   }
 
-  .roleBlock {
-    border-left-color: #8a6a12 !important;
+  .section {
+    display: block;
+    padding-block: 12px;
+
+    > h2 {
+      margin-bottom: 8px;
+      font-size: 14pt;
+      break-after: avoid;
+    }
   }
 
-  .bulletList li::marker {
-    color: #8a6a12 !important;
+  .summary {
+    font-size: 11pt;
   }
 
-  .companyBlock,
-  .roleBlock,
-  .eduBlock {
-    page-break-inside: avoid;
+  .companyHeader h3 {
+    font-size: 15pt;
+  }
+
+  .row {
+    break-after: avoid;
+
+    h3,
+    h4 {
+      font-size: 12pt;
+    }
+  }
+
+  .role {
+    margin-top: 12px;
+    padding-top: 8px;
+
+    li {
+      max-width: none;
+      line-height: 1.4;
+      break-inside: avoid;
+    }
+  }
+
+  .download {
+    display: none;
   }
 }

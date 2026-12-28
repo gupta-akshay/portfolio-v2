@@ -1,4 +1,3 @@
-@use 'sass:color';
 @use './variables' as *;
 
 @mixin down-sm {
@@ -13,15 +12,11 @@
   }
 }
 
-@mixin down-lg {
-  @media (max-width: $px-media-lg) {
-    @content;
-  }
-}
+// Vertical room around a full-width block, the same on every page
+@mixin block-padding {
+  padding-block: $gap-block;
 
-@mixin px-hover {
-  &:hover {
-    color: color.adjust($px-theme, $lightness: -8%);
-    @content;
+  @include down-sm {
+    padding-block: $gap-block-sm;
   }
 }

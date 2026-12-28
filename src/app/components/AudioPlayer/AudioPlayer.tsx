@@ -9,7 +9,6 @@ import { useQueueManager } from './hooks/useQueueManager';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { TrackList, PlayerBar, QueuePanel, Toast } from './components';
 import { logger } from '@/app/utils/logger';
-import styles from './AudioPlayer.module.scss';
 
 const PREFS_KEY = 'audioPlayerPrefs';
 /** Pressing previous past this point restarts the track instead of going back */
@@ -101,6 +100,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     queueFrom,
     advanceQueue,
     getNextTrackIndex,
+    getPreviousTrackIndex,
   } = useQueueManager(tracks);
 
   const showToast = (message: string) => {
@@ -186,9 +186,9 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
       return;
     }
 
-    if (currentTrackIndex !== null) {
-      setCurrentTrackIndex(Math.max(currentTrackIndex - 1, 0));
-    }
+    if (currentTrackIndex === null) return;
+    const previousIndex = getPreviousTrackIndex(currentTrackIndex);
+    if (previousIndex !== null) setCurrentTrackIndex(previousIndex);
   };
 
   // Wrappers used only for explicit user actions (button / keyboard).
@@ -321,22 +321,24 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     // oxlint-disable-next-line react/exhaustive-deps
   }, [currentTrackId, urlRefreshes]);
 
-  const handleTrackSelect = (index: number) => {
+  const handleTrackSelect = (index: number, from: Track[]) => {
+    const track = tracks[index];
+    if (!track) return;
+
     // Selecting the track that is already loaded toggles playback instead of
-    // reloading it from scratch.
+    // reloading it from scratch. One restored from the last visit has no queue
+    // yet, so starting it here builds one like any other pick.
     if (index === currentTrackIndex) {
+      if (!isPlaying && queue.length === 0) queueFrom(track, from);
       handlePlayPause();
       return;
     }
 
-    const track = tracks[index];
-    if (track) {
-      Sentry.metrics.count('audio.track.play', 1, {
-        attributes: { track_id: track.id, track_name: track.name },
-      });
-    }
+    Sentry.metrics.count('audio.track.play', 1, {
+      attributes: { track_id: track.id, track_name: track.name },
+    });
     setCurrentTrackIndex(index);
-    queueFrom(index);
+    queueFrom(track, from);
   };
 
   const handleDownload = async (index: number) => {
@@ -488,7 +490,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
   };
 
   return (
-    <div className={styles.player} data-has-bar={!!currentTrack || undefined}>
+    <div data-has-bar={!!currentTrack || undefined}>
       {/* Always render the audio element, but with empty src if no track */}
       <audio
         ref={audioRef}
@@ -519,7 +521,6 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
         activePeaks={currentPeaks}
         queuedTrackIds={queuedTrackIds}
         onTrackSelect={handleTrackSelect}
-        onPlayPause={handlePlayPause}
         onAddToQueue={handleAddToQueue}
         onShare={handleShare}
         onDownload={handleDownload}
@@ -557,6 +558,8 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
           <QueuePanel
             isVisible={isQueueVisible}
             queueTracks={queue}
+            isShuffleActive={isShuffleActive}
+            onToggleShuffle={handleToggleShuffle}
             onClose={toggleQueueVisibility}
             onTrackSelect={handleQueueTrackSelect}
             onRemoveFromQueue={removeFromQueue}

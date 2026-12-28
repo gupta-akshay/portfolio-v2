@@ -7,6 +7,7 @@ Next.js App Router portfolio with MDX blogging, a custom music player, emoji rea
 ## What's new in V5
 
 - **Neo-brutalist redesign** — signal amber accent, thick ink borders, hard unblurred offset shadows, square corners, and instant (stepped) state changes in place of eased transitions. Dark-first, with the light theme carried through.
+- **Pointer effects on every page** — background dots swell around the pointer, headings lift letter by letter, cards lean and buttons fill from where the pointer came in. Plain canvas and CSS, idle while the pointer rests, off under `prefers-reduced-motion`.
 - **Fixed top navigation** replaces the former left sidebar. Below 820px it collapses into a dropdown with a backdrop and a genuine scroll lock.
 - **Rebuilt music player** — a SoundCloud-style waveform seeker drawn from real, precomputed peak data, a persistent bottom player bar, and a queue drawer.
 - **Precomputed waveform peaks** generated offline (see below) rather than decoded in the browser.
@@ -42,19 +43,19 @@ Next.js App Router portfolio with MDX blogging, a custom music player, emoji rea
 
 Tokens live in `src/app/styles/variables.scss`.
 
-| Token                       | Value                    | Role                                  |
-| --------------------------- | ------------------------ | ------------------------------------- |
-| `$px-theme`                 | `#fbbf24`                | Signal amber — primary accent         |
-| `$px-theme-ink`             | `#7a5c0d`                | Accent **as text on light backgrounds** |
-| `$px-violet`                | `#8b5cf6`                | Secondary pop (remix badges, toggles) |
-| `$px-ink` / `$px-ink-light` | `#ffffff` / `#0b0b10`    | Borders and headings per theme        |
-| `$bd-thick` / `$bd-thin`    | `3px` / `2px`            | Border weights                        |
-| `$shadow-sm/md/lg`          | `4/6/10px` hard offset   | Unblurred offset shadows              |
+| Token                       | Value                 | Role                                    |
+| --------------------------- | --------------------- | --------------------------------------- |
+| `$px-theme`                 | `#fbbf24`             | Signal amber — primary accent           |
+| `$px-theme-ink`             | `#7a5c0d`             | Accent **as text on light backgrounds** |
+| `$px-violet`                | `#8b5cf6`             | Secondary pop (cards, toggles)          |
+| `$px-ink` / `$px-ink-light` | `#ffffff` / `#0b0b10` | Borders and headings per theme          |
+| `$bd-thick` / `$bd-thin`    | `3px` / `2px`         | Border weights                          |
+| `$shadow-sm/md/lg`          | `4/6/8px` hard offset | Unblurred offset shadows                |
 
 Two conventions matter when adding UI:
 
 - **Shadows use `var(--shadow-ink)`**, a custom property that resolves to white on the dark theme and black on the light one. A hard black shadow is invisible on a near-black canvas, so never hardcode the offset colour.
-- **Amber fails contrast as text on light backgrounds** (~1.6:1). Use `$px-theme-ink` for accent-coloured text inside `body.theme-light`; keep the brighter `$px-theme` for fills, borders and dark-mode text.
+- **Amber fails contrast as text on light backgrounds** (~1.6:1). Use `var(--accent-text)` for accent-coloured text; keep the brighter `$px-theme` for fills and borders.
 
 ## Current Features
 
@@ -70,10 +71,10 @@ Two conventions matter when adding UI:
   - emoji reactions backed by PostgreSQL
   - RSS feed at `/feed.xml`
   - draft support (`draft: true` hides posts in production)
-  - pagination on the index — ten posts per page
-  - body copy width matched to the feature image
+  - topic filter and pagination on the index — ten posts per page
   - mermaid diagrams rendered on the client by `MermaidRenderer`, theme-aware
 - Music page with:
+  - search and type filters
   - waveform seeker driven by precomputed peaks (click to seek, drag to scrub, hover for a time tooltip, keyboard-accessible via a hidden range input)
   - persistent bottom player bar and slide-in queue drawer
   - S3/CloudFront signed URLs (server-side signing only)
@@ -81,7 +82,7 @@ Two conventions matter when adding UI:
   - keyboard shortcuts: Space (play/pause), M (mute), ←/→ (prev/next), ↑/↓ (volume)
   - previous restarts the current track when more than 3s in
 - Resume page (`/resume`) with:
-  - single 880px document column
+  - section titles that stay in view beside their content
   - bullet-point experience sourced from CV data
   - `@media print` styles: hides nav/controls, forces readable colors, avoids page breaks inside atomic blocks
   - Download Resume PDF action
@@ -166,21 +167,21 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
-| Command                   | Description                                  |
-| ------------------------- | -------------------------------------------- |
-| `pnpm dev`                | Start Next.js dev server                     |
-| `pnpm build`              | Lint, test, then production build            |
-| `pnpm start`              | Run production server                        |
-| `pnpm lint`               | Run oxlint (type-aware)                      |
-| `pnpm lint:fix`           | Run oxlint and apply safe fixes              |
-| `pnpm typecheck`          | Type-check with TypeScript 7 (`tsc --noEmit`) |
-| `pnpm test`               | Run `*.test.ts` with `node --test`           |
-| `pnpm peaks:generate`     | Regenerate music waveform peaks from S3       |
-| `pnpm images:to-webp`     | Convert images in `public/` to WebP           |
-| `pnpm db:generate`        | Generate Drizzle migrations                  |
-| `pnpm db:migrate`         | Apply migrations                             |
-| `pnpm db:studio`          | Open Drizzle Studio                          |
-| `pnpm next analyze`       | Inspect bundle size (Turbopack analyzer)     |
+| Command               | Description                                   |
+| --------------------- | --------------------------------------------- |
+| `pnpm dev`            | Start Next.js dev server                      |
+| `pnpm build`          | Lint, test, then production build             |
+| `pnpm start`          | Run production server                         |
+| `pnpm lint`           | Run oxlint (type-aware)                       |
+| `pnpm lint:fix`       | Run oxlint and apply safe fixes               |
+| `pnpm typecheck`      | Type-check with TypeScript 7 (`tsc --noEmit`) |
+| `pnpm test`           | Run `*.test.ts` with `node --test`            |
+| `pnpm peaks:generate` | Regenerate music waveform peaks from S3       |
+| `pnpm images:to-webp` | Convert images in `public/` to WebP           |
+| `pnpm db:generate`    | Generate Drizzle migrations                   |
+| `pnpm db:migrate`     | Apply migrations                              |
+| `pnpm db:studio`      | Open Drizzle Studio                           |
+| `pnpm next analyze`   | Inspect bundle size (Turbopack analyzer)      |
 
 ## Blog Authoring (MDX)
 

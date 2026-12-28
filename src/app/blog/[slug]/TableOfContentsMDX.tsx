@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { TOCHeading } from '@/lib/mdx/types';
 
-import '../../../app/components/TableOfContents/TableOfContents.scss';
+import styles from './TableOfContents.module.scss';
 
 interface TOCItem extends TOCHeading {
   children?: TOCItem[];
@@ -50,12 +50,12 @@ const TOCList: React.FC<{ items: TOCItem[]; activeId: string }> = ({
   if (items.length === 0) return null;
 
   return (
-    <ul className='toc-list'>
+    <ul className={styles.list}>
       {items.map((item) => (
-        <li key={item.id} className={`toc-item toc-level-${item.level}`}>
+        <li key={item.id}>
           <a
             href={`#${item.id}`}
-            className={`toc-link ${activeId === item.id ? 'active' : ''}`}
+            className={styles.link}
             aria-current={activeId === item.id ? 'location' : undefined}
           >
             {item.text}
@@ -71,7 +71,7 @@ const TOCList: React.FC<{ items: TOCItem[]; activeId: string }> = ({
 
 const TableOfContentsMDX = ({ headings }: { headings: TOCHeading[] }) => {
   const [activeId, setActiveId] = useState<string>('');
-  const [isVisible, setIsVisible] = useState(false);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
   const tocNavRef = useRef<HTMLElement>(null);
 
   const nestedHeadings = buildNestedTOC(headings);
@@ -89,11 +89,20 @@ const TableOfContentsMDX = ({ headings }: { headings: TOCHeading[] }) => {
         .filter((element): element is HTMLElement => element !== null);
       if (headingElements.length === 0) return;
 
+      // Fires when a heading enters or leaves the band below the nav. The first
+      // one in the band is current, or else the last one scrolled past.
       observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) setActiveId(entry.target.id);
-          });
+        () => {
+          const tops = headingElements.map(
+            (element) => element.getBoundingClientRect().top
+          );
+          const past = tops.findLastIndex((top) => top < 80);
+          const next = tops[past + 1];
+          const isNextInBand =
+            next !== undefined && next <= window.innerHeight * 0.2;
+          setActiveId(
+            headingElements[isNextInBand ? past + 1 : past]?.id ?? ''
+          );
         },
         { rootMargin: '-80px 0px -80% 0px' }
       );
@@ -112,7 +121,7 @@ const TableOfContentsMDX = ({ headings }: { headings: TOCHeading[] }) => {
 
     const nav = tocNavRef.current;
     const activeLink = nav?.querySelector<HTMLElement>(
-      '.toc-link[aria-current="location"]'
+      '[aria-current="location"]'
     );
 
     if (!nav || !activeLink) return;
@@ -138,26 +147,29 @@ const TableOfContentsMDX = ({ headings }: { headings: TOCHeading[] }) => {
     }
   }, [activeId]);
 
+  // Beside the article there is room to start open; above it, on a small
+  // screen, an open list would push the first paragraph off the page.
   useEffect(() => {
-    const handleScroll = () => setIsVisible(window.scrollY > 300);
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    if (window.matchMedia('(min-width: 1100px)').matches) {
+      detailsRef.current?.setAttribute('open', '');
+    }
   }, []);
 
   if (headings.length < MIN_HEADINGS) return null;
 
   return (
-    <div className={`table-of-contents ${isVisible ? 'visible' : ''}`}>
-      <div className='toc-content-wrapper'>
-        <div className='toc-header'>
-          <h4>Table of Contents</h4>
-        </div>
-        <nav ref={tocNavRef} className='toc-nav' aria-label='Table of contents'>
+    <aside className={styles.toc}>
+      <details ref={detailsRef}>
+        <summary>On this page</summary>
+        <nav
+          ref={tocNavRef}
+          className={styles.nav}
+          aria-label='Table of contents'
+        >
           <TOCList items={nestedHeadings} activeId={activeId} />
         </nav>
-      </div>
-    </div>
+      </details>
+    </aside>
   );
 };
 

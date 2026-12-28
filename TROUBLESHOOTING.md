@@ -9,7 +9,7 @@ pnpm test
 rm -rf .next && pnpm build
 ```
 
-Runtime errors are logged through `src/app/utils/logger.ts` and reported to Sentry.
+Runtime errors are logged through `src/app/utils/logger.ts`. Vercel deployments report them to Sentry; local builds print them to the console.
 
 ## Music does not play
 

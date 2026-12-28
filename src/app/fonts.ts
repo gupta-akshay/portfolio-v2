@@ -1,4 +1,4 @@
-import { Space_Grotesk, Space_Mono, Cookie } from 'next/font/google';
+import { Space_Grotesk, Space_Mono } from 'next/font/google';
 
 // Neo-brutalism runs on a single dominant grotesk: 700-900 for all display,
 // 400-500 for body. Space Mono carries numerals, badges and metadata.
@@ -20,14 +20,4 @@ export const spaceMono = Space_Mono({
   display: 'swap',
   preload: true,
   fallback: ['ui-monospace', 'monospace'],
-});
-
-export const cookie = Cookie({
-  subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal'],
-  variable: '--font-cookie',
-  display: 'swap',
-  preload: true,
-  fallback: ['cursive'],
 });

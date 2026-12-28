@@ -1,0 +1,90 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixin' as *;
+
+.footer {
+  position: relative;
+  background: var(--canvas);
+  border-top: $bd-thick solid var(--ink);
+
+  // The music player bar is fixed over the end of the page
+  :global(body:has([data-has-bar])) & {
+    padding-bottom: 152px;
+  }
+}
+
+.cta {
+  background: $px-theme;
+  color: $px-black;
+  border-bottom: $bd-thick solid var(--ink);
+  // The slab is amber in both themes, so what sits on it is always black on white
+  --ink: #{$px-black};
+  --card: #{$px-white};
+  --focus: #{$px-black};
+  --shadow-ink: #{$px-black};
+  --lift: #{$px-white};
+
+  :global(body:has(#contact)) & {
+    display: none;
+  }
+}
+
+.ctaInner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: end;
+  gap: 32px $gap-column;
+  padding-block: 80px;
+
+  @include down-md {
+    grid-template-columns: 1fr;
+    padding-block: 48px;
+  }
+}
+
+.ctaTitle {
+  color: $px-black;
+  font-size: clamp(52px, 10.5vw, 148px);
+  line-height: 0.88;
+  letter-spacing: $track-tight;
+  text-transform: uppercase;
+}
+
+.ctaBody {
+  p {
+    font-size: $fs-lead;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    text-wrap: pretty;
+  }
+}
+
+.base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  flex-wrap: wrap;
+  padding-block: 24px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+  font-family: $px-font-mono;
+  font-size: $fs-meta;
+
+  a {
+    // 44px tall to tap
+    padding-block: 12px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media print {
+  .footer {
+    display: none;
+  }
+}

@@ -1,0 +1,20 @@
+@use '../../styles/variables' as *;
+
+// Fills the nav's own bottom rule as the article scrolls by
+.bar {
+  position: fixed;
+  top: 65px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  z-index: 101;
+  background: $px-theme;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+}

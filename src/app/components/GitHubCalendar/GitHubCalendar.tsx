@@ -1,68 +1,28 @@
 'use client';
 
-import { ComponentProps } from 'react';
 import { GitHubCalendar } from 'react-github-calendar';
-import styles from './GitHubCalendar.module.scss';
+import { useTheme } from '@/app/context/ThemeContext';
 
-type CalendarTheme = ComponentProps<typeof GitHubCalendar>['theme'];
-
-const defaultTheme: CalendarTheme = {
-  light: [
-    '#0b0b13',
-    'rgba(251, 191, 36, 0.3)',
-    'rgba(251, 191, 36, 0.5)',
-    'rgba(251, 191, 36, 0.7)',
-    '#fbbf24',
-  ],
-  dark: [
-    '#0b0b13',
-    'rgba(251, 191, 36, 0.3)',
-    'rgba(251, 191, 36, 0.5)',
-    'rgba(251, 191, 36, 0.7)',
-    '#fbbf24',
-  ],
+// Solid steps rather than alpha, so the ramp reads the same on both surfaces.
+// On paper the busiest day is the darkest; on the dark card, the brightest.
+const theme = {
+  light: ['#e6e6df', '#fde08a', '#fbbf24', '#b97f07', '#5f4500'],
+  dark: ['#26262f', '#5a4313', '#957018', '#cb971d', '#fbbf24'],
 };
 
-const GitHubCalendarComponent = ({ username }: { username: string }) => {
+export default function GitHubCalendarGrid({ username }: { username: string }) {
+  const { mode } = useTheme();
+
   return (
-    <>
-      <div className='title'>
-        <h3>GitHub Activity</h3>
-      </div>
-      <div className={styles.calendarContainer}>
-        <div className={styles.calendarHeader}>
-          <div className={styles.headerInfo}>
-            <h4>My Coding Journey</h4>
-            <p>Check out my contributions and coding activity over time</p>
-          </div>
-        </div>
-
-        <div className={styles.calendarWrapper}>
-          <GitHubCalendar
-            username={username}
-            theme={defaultTheme}
-            fontSize={12}
-            blockSize={12}
-            blockMargin={4}
-            showColorLegend={true}
-            showMonthLabels={true}
-            showWeekdayLabels={true}
-          />
-        </div>
-
-        <div className={styles.calendarFooter}>
-          <a
-            href={`https://github.com/${username}`}
-            target='_blank'
-            rel='noopener noreferrer'
-            className={styles.githubLink}
-          >
-            View my GitHub profile
-          </a>
-        </div>
-      </div>
-    </>
+    <GitHubCalendar
+      username={username}
+      theme={theme}
+      colorScheme={mode}
+      fontSize={13}
+      blockSize={16}
+      blockMargin={4}
+      blockRadius={0}
+      showWeekdayLabels
+    />
   );
-};
-
-export default GitHubCalendarComponent;
+}

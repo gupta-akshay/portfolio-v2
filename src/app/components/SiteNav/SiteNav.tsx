@@ -2,35 +2,38 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '@/app/components/Icon/Icon';
 import { useTheme } from '@/app/context/ThemeContext';
 import styles from './SiteNav.module.scss';
 
 const LINKS = [
-  { key: 'home', label: 'Home', href: '/' },
-  { key: 'about', label: 'About', href: '/about' },
-  { key: 'resume', label: 'Resume', href: '/resume' },
-  { key: 'blog', label: 'Blog', href: '/blog' },
-  { key: 'music', label: 'Music', href: '/music' },
-  { key: 'contact', label: 'Contact', href: '/contact' },
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+  { label: 'Resume', href: '/resume' },
+  { label: 'Blog', href: '/blog' },
+  { label: 'Music', href: '/music' },
+  { label: 'Contact', href: '/contact' },
 ] as const;
 
-const sectionFor = (pathname: string) => {
-  if (pathname === '/about') return 'about';
-  if (pathname === '/resume') return 'resume';
-  if (pathname === '/contact') return 'contact';
-  if (pathname === '/blog' || pathname.startsWith('/blog/')) return 'blog';
-  if (pathname === '/music') return 'music';
-  return 'home';
-};
+const isCurrent = (href: string, pathname: string) =>
+  href === '/'
+    ? pathname === '/'
+    : pathname === href || pathname.startsWith(`${href}/`);
 
 const SiteNav = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
+  const [lastPathname, setLastPathname] = useState(pathname);
   const { isLightMode, toggleTheme } = useTheme();
+  const burgerRef = useRef<HTMLButtonElement>(null);
 
-  const activeSection = sectionFor(pathname);
+  // The nav outlives the page, so any navigation has to close the menu: the
+  // links do it themselves, but the browser's back button does not.
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setIsMenuOpen(false);
+  }
 
   // Freeze the page behind the mobile menu. `overflow: hidden` on the root is
   // not enough — Chromium still scrolls it and iOS Safari ignores it outright —
@@ -40,6 +43,7 @@ const SiteNav = () => {
 
     const { body } = document;
     const scrollY = window.scrollY;
+    const openedOn = window.location.pathname;
     const previous = {
       position: body.style.position,
       top: body.style.top,
@@ -57,17 +61,28 @@ const SiteNav = () => {
       body.style.top = previous.top;
       body.style.width = previous.width;
       body.style.overflow = previous.overflow;
-      window.scrollTo({ top: scrollY, behavior: 'instant' });
+      // The offset belongs to the page the menu was opened on
+      if (window.location.pathname === openedOn) {
+        window.scrollTo({ top: scrollY, behavior: 'instant' });
+      }
     };
   }, [isMenuOpen]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsMenuOpen(false);
+      if (e.key !== 'Escape') return;
+      setIsMenuOpen(false);
+      burgerRef.current?.focus();
     };
+    // Back can also step between two places on this page
+    const onHashChange = () => setIsMenuOpen(false);
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, [isMenuOpen]);
 
   // The menu is only reachable below 820px; closing it on the way past that
@@ -87,9 +102,13 @@ const SiteNav = () => {
     : 'Switch to light mode';
 
   return (
-    <nav className={styles.nav} role='navigation' aria-label='Main'>
+    <nav className={`site-nav ${styles.nav}`} aria-label='Main'>
       <div className={styles.inner}>
-        <Link href='/' className={styles.brand}>
+        <Link
+          href='/'
+          className={styles.brand}
+          onClick={() => setIsMenuOpen(false)}
+        >
           <span className={styles.brandDot} aria-hidden='true' />
           <span>Akshay Gupta</span>
         </Link>
@@ -97,30 +116,30 @@ const SiteNav = () => {
         <div className={styles.desktopLinks}>
           {LINKS.map((link) => (
             <Link
-              key={link.key}
+              key={link.href}
               href={link.href}
               className={styles.link}
-              data-active={activeSection === link.key || undefined}
-              aria-current={activeSection === link.key ? 'page' : undefined}
+              data-active={isCurrent(link.href, pathname) || undefined}
+              aria-current={isCurrent(link.href, pathname) ? 'page' : undefined}
             >
               {link.label}
             </Link>
           ))}
+          <span className={styles.slab} aria-hidden='true' />
 
           <button
             type='button'
-            className={styles.themeToggle}
+            className={`${styles.themeToggle} flood`}
             onClick={toggleTheme}
             title={themeLabel}
             aria-label={themeLabel}
-            role='switch'
-            aria-checked={isLightMode}
           >
             <Icon name={isLightMode ? 'moon' : 'sun'} />
           </button>
         </div>
 
         <button
+          ref={burgerRef}
           type='button'
           className={styles.burger}
           onClick={() => setIsMenuOpen((open) => !open)}
@@ -146,11 +165,11 @@ const SiteNav = () => {
         <div className={styles.mobileMenu} id='site-nav-menu'>
           {LINKS.map((link) => (
             <Link
-              key={link.key}
+              key={link.href}
               href={link.href}
               className={styles.mobileLink}
-              data-active={activeSection === link.key || undefined}
-              aria-current={activeSection === link.key ? 'page' : undefined}
+              data-active={isCurrent(link.href, pathname) || undefined}
+              aria-current={isCurrent(link.href, pathname) ? 'page' : undefined}
               onClick={() => setIsMenuOpen(false)}
             >
               {link.label}
@@ -162,8 +181,6 @@ const SiteNav = () => {
             className={styles.mobileThemeToggle}
             onClick={toggleTheme}
             aria-label={themeLabel}
-            role='switch'
-            aria-checked={isLightMode}
           >
             <Icon name={isLightMode ? 'moon' : 'sun'} />
             {themeLabel}

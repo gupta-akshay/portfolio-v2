@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { CSSProperties } from 'react';
 import Icon from '@/app/components/Icon/Icon';
 import { Track } from '@/app/types';
 import { formatTime } from '../utils';
@@ -65,26 +65,19 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
         label={`Seek within ${title}`}
       />
 
-      <div className={styles.playerBarInner}>
+      <div className={`container ${styles.playerBarInner}`}>
         <div className={styles.playerBarTrack}>
           <div className={styles.playerBarTitle}>{title}</div>
           <div className={styles.playerBarMeta}>
-            {subtitle && <>{subtitle} · </>}
-            <span className={styles.playerBarElapsed}>
-              {formatTime(currentTime)}
-            </span>
-            {' / '}
-            <span className={styles.playerBarTotal}>
-              {formatTime(duration)}
-            </span>
+            {subtitle && <span>{subtitle} · </span>}
+            {formatTime(currentTime)} / {formatTime(duration)}
           </div>
         </div>
 
         <div className={styles.playerBarControls}>
           <button
             type='button'
-            className={styles.playerBarSecondary}
-            data-on={isShuffleActive || undefined}
+            data-wide
             onClick={onToggleShuffle}
             title='Shuffle'
             aria-label='Toggle shuffle'
@@ -94,7 +87,6 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           </button>
           <button
             type='button'
-            className={styles.playerBarSkip}
             onClick={onPrevious}
             title='Previous'
             aria-label='Previous track'
@@ -115,7 +107,6 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           </button>
           <button
             type='button'
-            className={styles.playerBarSkip}
             onClick={onNext}
             title='Next'
             aria-label='Next track'
@@ -124,8 +115,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           </button>
           <button
             type='button'
-            className={styles.playerBarSecondary}
-            data-on={isQueueVisible || undefined}
+            id='queue-toggle'
             onClick={onToggleQueue}
             title='Queue'
             aria-label='Toggle queue'
@@ -138,7 +128,6 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
         <div className={styles.playerBarVolume}>
           <button
             type='button'
-            className={styles.playerBarMute}
             onClick={onToggleMute}
             aria-label={isMuted ? 'Unmute' : 'Mute'}
           >
@@ -150,6 +139,11 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             max={1}
             step={0.01}
             value={isMuted ? 0 : volume}
+            style={
+              {
+                '--volume': `${isMuted ? 0 : volume * 100}%`,
+              } as CSSProperties
+            }
             onChange={onVolumeChange}
             aria-label='Volume'
           />

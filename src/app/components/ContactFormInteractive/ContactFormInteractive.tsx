@@ -5,38 +5,69 @@ import toast from 'react-hot-toast';
 import { logger } from '@/app/utils/logger';
 import { CONTACT_LIMITS } from '@/lib/contact-limits';
 
+import styles from './ContactFormInteractive.module.scss';
+
 const FIELDS = [
   {
     name: 'name',
     label: 'Name',
     placeholder: 'Full name',
     type: 'text',
-    width: 'col-md-6',
+    autoComplete: 'name',
   },
   {
     name: 'email',
     label: 'Email',
     placeholder: 'you@example.com',
     type: 'email',
-    width: 'col-md-6',
+    autoComplete: 'email',
   },
   {
     name: 'subject',
     label: 'Subject',
     placeholder: 'What is this regarding?',
     type: 'text',
-    width: 'col-md-12',
+    autoComplete: 'off',
+  },
+  {
+    name: 'message',
+    label: 'Message',
+    placeholder: 'Your message',
+    rows: 7,
   },
 ] as const;
 
 const EMPTY = { name: '', email: '', subject: '', message: '' };
+type FieldElement = HTMLInputElement | HTMLTextAreaElement;
 
 export default function ContactFormInteractive() {
   const [values, setValues] = useState(EMPTY);
   const [isSending, setIsSending] = useState(false);
 
-  const update = (name: keyof typeof EMPTY, value: string) =>
-    setValues((prev) => ({ ...prev, [name]: value }));
+  const [errors, setErrors] = useState(EMPTY);
+
+  // The browser's own checks and wording, shown under the field instead of in a
+  // bubble that disappears
+  const showError = (field: FieldElement) =>
+    setErrors((prev) => ({ ...prev, [field.name]: field.validationMessage }));
+
+  const handleChange = (e: React.ChangeEvent<FieldElement>) => {
+    const field = e.currentTarget;
+    setValues((prev) => ({ ...prev, [field.name]: field.value }));
+    // Typing can clear an error but never raises one mid-word. In an emptied
+    // field the old error would still quote what was there.
+    if (field.validity.valid || !field.value) {
+      setErrors((prev) => ({ ...prev, [field.name]: '' }));
+    }
+  };
+
+  const handleInvalid = (e: React.FormEvent<FieldElement>) => {
+    e.preventDefault();
+    showError(e.currentTarget);
+    e.currentTarget.form
+      ?.querySelector<FieldElement>('.field:invalid')
+      ?.focus();
+  };
 
   // The browser blocks submit until every `required` field is filled and the
   // address parses, so the input is well-formed by the time we get here. The
@@ -56,6 +87,12 @@ export default function ContactFormInteractive() {
 
           if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
+            // Stricter than the browser, which accepts spaces and `a@b`
+            for (const [name, messages] of Object.entries<string[]>(
+              errorData.errors ?? {}
+            )) {
+              setErrors((prev) => ({ ...prev, [name]: messages[0] ?? '' }));
+            }
             throw new Error(
               errorData.message || `HTTP error! status: ${response.status}`
             );
@@ -69,10 +106,14 @@ export default function ContactFormInteractive() {
             setValues(EMPTY);
             return 'Message sent successfully!';
           },
-          error: (error: Error) =>
-            error.message.includes('Too many requests')
-              ? 'Too many requests. Please try again later.'
-              : 'Some error occurred. Please try again!',
+          error: ({ message }: Error) => {
+            if (message.includes('Too many requests')) {
+              return 'Too many requests. Please try again later.';
+            }
+            return message === 'Invalid input'
+              ? 'Please check the marked fields.'
+              : 'Could not send your message. Please try again, or email me directly.';
+          },
         },
         { success: { duration: 3000 } }
       );
@@ -84,64 +125,51 @@ export default function ContactFormInteractive() {
   };
 
   return (
-    <div className='contact-form route-shell'>
-      <form onSubmit={handleSubmit}>
-        <div className='row'>
-          {FIELDS.map((field) => (
-            <div className={field.width} key={field.name}>
-              <div className='form-group'>
-                <label className='form-label' htmlFor={field.name}>
-                  {field.label}
-                </label>
-                <input
-                  id={field.name}
-                  name={field.name}
-                  className='form-control'
-                  type={field.type}
-                  placeholder={field.placeholder}
-                  maxLength={CONTACT_LIMITS[field.name]}
-                  value={values[field.name]}
-                  onChange={(e) => update(field.name, e.target.value)}
-                  disabled={isSending}
-                  required
-                />
-              </div>
-            </div>
-          ))}
+    <form className={`slab ${styles.form}`} onSubmit={handleSubmit}>
+      <p className={styles.note}>All fields are required.</p>
+      {FIELDS.map(({ label, ...field }) => {
+        const error = errors[field.name];
+        const errorId = `${field.name}-error`;
+        const props = {
+          className: 'field',
+          maxLength: CONTACT_LIMITS[field.name],
+          value: values[field.name],
+          onChange: handleChange,
+          onInvalid: handleInvalid,
+          // Leaving a field empty is not a mistake yet; submitting it is
+          onBlur: (e: React.FocusEvent<FieldElement>) => {
+            if (e.currentTarget.value) showError(e.currentTarget);
+          },
+          disabled: isSending,
+          required: true,
+          'aria-invalid': Boolean(error),
+          ...(error && { 'aria-describedby': errorId }),
+        };
 
-          <div className='col-md-12'>
-            <div className='form-group'>
-              <label className='form-label' htmlFor='message'>
-                Message
-              </label>
-              <textarea
-                id='message'
-                name='message'
-                className='form-control'
-                placeholder='Your message'
-                rows={5}
-                maxLength={CONTACT_LIMITS.message}
-                value={values.message}
-                onChange={(e) => update('message', e.target.value)}
-                disabled={isSending}
-                required
-              />
-            </div>
+        return (
+          <div key={field.name} className={styles.row}>
+            <label htmlFor={field.name}>{label}</label>
+            {'rows' in field ? (
+              <textarea id={field.name} {...field} {...props} />
+            ) : (
+              <input id={field.name} {...field} {...props} />
+            )}
+            {error && (
+              <p id={errorId} className={styles.error}>
+                {error}
+              </p>
+            )}
           </div>
+        );
+      })}
 
-          <div className='col-md-12'>
-            <div className='send'>
-              <button
-                className='px-btn px-btn-theme'
-                type='submit'
-                disabled={isSending}
-              >
-                {isSending ? 'Sending...' : 'Submit'}
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
+      <button
+        className='px-btn px-btn-theme'
+        type='submit'
+        disabled={isSending}
+      >
+        {isSending ? 'Sending…' : 'Send message'}
+      </button>
+    </form>
   );
 }

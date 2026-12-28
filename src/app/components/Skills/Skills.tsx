@@ -5,13 +5,13 @@ import styles from './Skills.module.scss';
 
 export default function Skills() {
   return (
-    <div className={styles.skills}>
+    <ul className={`${styles.board} pop`}>
       {skillsData.map((skill) => (
-        <span className={styles.skillsPill} key={skill.name}>
-          <Icon name={skill.icon} className={styles.skillsPillIcon} />
+        <li key={skill.name} className='flood'>
+          <Icon name={skill.icon} />
           {skill.name}
-        </span>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

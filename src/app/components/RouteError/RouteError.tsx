@@ -18,12 +18,10 @@ export default function RouteError({ error, reset }: RouteErrorProps) {
 
   return (
     <div className={styles.container} role='alert'>
-      <div className={styles.card}>
+      <div className={`slab ${styles.card}`}>
         <p className={styles.kicker}>Something broke</p>
-        <h2 className={styles.title}>This page hit an error</h2>
-        <p className={styles.message}>
-          An unexpected error occurred while rendering this page.
-        </p>
+        <h1 className={styles.title}>This page hit an error</h1>
+        <p>An unexpected error occurred while rendering this page.</p>
         {error.digest ? (
           <p className={styles.digest}>
             <span>Digest:</span> <code>{error.digest}</code>
@@ -37,7 +35,7 @@ export default function RouteError({ error, reset }: RouteErrorProps) {
           >
             Try again
           </button>
-          <Link href='/' className='px-btn px-btn-regular'>
+          <Link href='/' className='px-btn'>
             Go home
           </Link>
         </div>

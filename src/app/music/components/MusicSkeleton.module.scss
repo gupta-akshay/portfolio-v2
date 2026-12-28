@@ -1,0 +1,50 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixin' as *;
+
+.skeleton > div {
+  background: var(--card);
+  border: $bd-thick solid var(--rule);
+}
+
+.filters {
+  height: 52px;
+  margin-bottom: 32px;
+
+  // Room for the filter chips, which drop below the search field: one row,
+  // then two on a phone
+  @include down-md {
+    margin-bottom: 92px;
+  }
+
+  @include down-sm {
+    margin-bottom: 136px;
+  }
+}
+
+.rows i {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 78px;
+  padding-inline: 20px;
+
+  & + i {
+    border-top: $bd-thin solid var(--rule);
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    height: 44px;
+    background: var(--rule);
+  }
+
+  &::before {
+    width: 44px;
+  }
+
+  &::after {
+    width: min(38%, 320px);
+    height: 16px;
+  }
+}

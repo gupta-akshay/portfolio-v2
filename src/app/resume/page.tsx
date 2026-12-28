@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import Layout from '@/app/components/Layout';
-import ResumeActions from './ResumeActions';
+import Icon from '@/app/components/Icon/Icon';
+import PageHeader from '@/app/components/PageHeader/PageHeader';
 import { resumeData } from './data';
 import { getSiteUrl } from '@/lib/site-url';
 import { getYearsOfExperience } from '@/app/utils/helpers/format';
@@ -26,6 +26,19 @@ function formatYearMonth(ym: string): string {
     month: 'short',
     year: 'numeric',
   });
+}
+
+// Recruiters scan for results, so the measured ones stand out in the text
+const FIGURE = /(~?\d[\d.]*(?:%|\+| million| MB| seconds| milliseconds))/;
+
+function Bullet({ text }: { text: string }) {
+  return (
+    <li>
+      {text
+        .split(FIGURE)
+        .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
+    </li>
+  );
 }
 
 export default function Resume() {
@@ -60,119 +73,103 @@ export default function Resume() {
   };
 
   return (
-    <Layout>
+    <>
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section
-        id='resume'
-        data-nav-tooltip='Resume'
-        className='pp-section pp-scrollable section'
-        style={{
-          position: 'relative',
-          minHeight: '100vh',
-          overflowX: 'hidden',
-        }}
-      >
-        <div className='container' style={{ position: 'relative', zIndex: 10 }}>
-          {/* Page header: identity on the left, download action on the right */}
-          <div className={`${styles.resumePageHeader} route-shell`}>
-            <div className={styles.resumeContactHeader}>
-              <div className={styles.resumeEyebrow}>Resume</div>
-              <h1 className={styles.resumeName}>{resumeData.name}</h1>
-              <p className={styles.resumeHeadline}>{resumeData.headline}</p>
-              <div className={styles.resumeContact}>
-                <span>{resumeData.location}</span>
-                <a href={`mailto:${resumeData.email}`}>{resumeData.email}</a>
-                <Link href='/'>
-                  {resumeData.website.replace('https://', '')}
-                </Link>
-                <a href={resumeData.linkedin}>LinkedIn</a>
-                <a href={resumeData.github}>GitHub</a>
-              </div>
+      <section id='resume' className={`section ${styles.resume}`}>
+        <div className='container'>
+          <PageHeader title={resumeData.name}>
+            <p className={styles.headline}>{resumeData.headline}</p>
+            <div className={styles.contact}>
+              <span>{resumeData.location}</span>
+              <a href={`mailto:${resumeData.email}`}>{resumeData.email}</a>
+              <Link href='/'>{resumeData.website.replace('https://', '')}</Link>
+              <a href={resumeData.linkedin}>LinkedIn</a>
+              <a href={resumeData.github}>GitHub</a>
             </div>
-            <ResumeActions />
+            <a
+              className={`px-btn px-btn-theme ${styles.download}`}
+              href='/assets/Akshay_Gupta_CV.pdf'
+              download
+            >
+              <Icon name='file-arrow-down' />
+              Download PDF
+            </a>
+          </PageHeader>
+
+          <div className={styles.section}>
+            <h2>Summary</h2>
+            <p className={styles.summary}>{resumeData.summary}</p>
           </div>
 
-          {/* Summary */}
-          <div className={styles.resumeSection}>
-            <h2 className={styles.resumeSectionTitle}>Summary</h2>
-            <p className={styles.resumeSummaryText}>{resumeData.summary}</p>
-          </div>
-
-          {/* Skills */}
-          <div className={styles.resumeSection}>
-            <h2 className={styles.resumeSectionTitle}>Skills</h2>
-            <dl className={styles.skillsGrid}>
+          <div className={styles.section}>
+            <h2>Skills</h2>
+            <dl className={styles.skills}>
               {resumeData.skills.map((skill) => (
-                <div key={skill.label} className={styles.skillRow}>
-                  <dt className={styles.skillLabel}>{skill.label}</dt>
-                  <dd className={styles.skillDetails}>{skill.details}</dd>
+                <div key={skill.label}>
+                  <dt>{skill.label}</dt>
+                  <dd>{skill.details}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          {/* Experience */}
-          <div className={styles.resumeSection}>
-            <h2 className={styles.resumeSectionTitle}>Experience</h2>
-            {resumeData.experience.map((company) => (
-              <div key={company.company} className={styles.companyBlock}>
-                <div className={styles.companyHeaderRow}>
-                  <h3 className={styles.companyName}>{company.company}</h3>
-                  <span className={styles.companyLocation}>
-                    {company.location}
-                  </span>
-                </div>
-                {company.summary && (
-                  <p className={styles.companySummary}>{company.summary}</p>
-                )}
-                {company.roles.map((role) => (
-                  <div key={role.position} className={styles.roleBlock}>
-                    <div className={styles.roleHeaderRow}>
-                      <h4 className={styles.roleTitle}>{role.position}</h4>
-                      {role.location && (
-                        <span className={styles.companyLocation}>
-                          {role.location}
-                        </span>
-                      )}
-                      <span className={styles.roleDates}>
-                        {formatYearMonth(role.startDate)} –{' '}
-                        {role.endDate === 'present'
-                          ? 'Present'
-                          : formatYearMonth(role.endDate)}
-                      </span>
-                    </div>
-                    <ul className={styles.bulletList}>
-                      {role.bullets.map((bullet, i) => (
-                        <li key={i}>{bullet}</li>
-                      ))}
-                    </ul>
+          <div className={styles.section}>
+            <h2>Experience</h2>
+            <div>
+              {resumeData.experience.map((company) => (
+                <div key={company.company} className={styles.company}>
+                  <div className={styles.companyHeader}>
+                    <h3>{company.company}</h3>
+                    <span>{company.location}</span>
                   </div>
-                ))}
-              </div>
-            ))}
+                  {company.summary && (
+                    <p className={styles.companySummary}>{company.summary}</p>
+                  )}
+                  {company.roles.map((role) => (
+                    <div key={role.position} className={styles.role}>
+                      <div className={styles.row}>
+                        <h4>{role.position}</h4>
+                        <span className={styles.dates}>
+                          {formatYearMonth(role.startDate)} –{' '}
+                          {role.endDate === 'present'
+                            ? 'Present'
+                            : formatYearMonth(role.endDate)}
+                        </span>
+                      </div>
+                      {role.location && <p>{role.location}</p>}
+                      <ul>
+                        {role.bullets.map((bullet) => (
+                          <Bullet key={bullet} text={bullet} />
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Education */}
-          <div className={styles.resumeSection}>
-            <h2 className={styles.resumeSectionTitle}>Education</h2>
-            {resumeData.education.map((edu) => (
-              <div key={edu.institution} className={styles.eduBlock}>
-                <div className={styles.eduHeaderRow}>
-                  <h3 className={styles.eduInstitution}>{edu.institution}</h3>
-                  <span className={styles.eduDate}>{edu.date}</span>
+          <div className={styles.section}>
+            <h2>Education</h2>
+            <div>
+              {resumeData.education.map((edu) => (
+                <div key={edu.institution}>
+                  <div className={styles.row}>
+                    <h3>{edu.institution}</h3>
+                    <span className={styles.dates}>{edu.date}</span>
+                  </div>
+                  <p>
+                    {edu.degree} in {edu.area}, {edu.location}
+                  </p>
                 </div>
-                <p className={styles.eduDegree}>
-                  {edu.degree} in {edu.area}
-                </p>
-                <p className={styles.eduLocation}>{edu.location}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
-    </Layout>
+    </>
   );
 }

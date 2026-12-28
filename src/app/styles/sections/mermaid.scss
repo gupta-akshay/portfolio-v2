@@ -98,3 +98,10 @@ body:not(.theme-light) {
     }
   }
 }
+
+// The colours above are for a dark page, so on paper the dark box prints too
+@media print {
+  body:not(.theme-light) pre.mermaid {
+    print-color-adjust: exact;
+  }
+}

@@ -18,7 +18,41 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const selected = searchParams.getAll('tag');
 
+  return (
+    <BlogListView
+      posts={posts}
+      selected={selected}
+      onChange={(next) => {
+        // Repeated `tag` params rather than a comma-joined string: the metadata
+        // schema allows any nonempty category, so `c++`, `a&b` or a category
+        // with a comma in it would not survive a hand-built query string.
+        const params = new URLSearchParams(next.map((tag) => ['tag', tag]));
+        // `replace` so a multi-chip session does not bury the previous page
+        // under one history entry per click.
+        router.replace(next.length ? `${pathname}?${params}` : pathname, {
+          scroll: false,
+        });
+      }}
+    />
+  );
+}
+
+/**
+ * The list itself, without the URL. Reading search params opts BlogList out of
+ * prerendering, so the page renders this as its Suspense fallback: the posts
+ * are in the static HTML instead of behind a loader.
+ */
+export function BlogListView({
+  posts,
+  selected: requested = [],
+  onChange = () => {},
+}: {
+  posts: BlogPost[];
+  selected?: string[];
+  onChange?: (next: string[]) => void;
+}) {
   const counts = new Map<string, number>();
   for (const post of posts) {
     for (const category of post.metadata.categories) {
@@ -31,7 +65,7 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
 
   // Unknown tags in the URL are dropped, so an OR filter can never produce an
   // empty grid and there is no empty state to design for.
-  const selected = searchParams.getAll('tag').filter((tag) => counts.has(tag));
+  const selected = requested.filter((tag) => counts.has(tag));
 
   const filtered = selected.length
     ? posts.filter((post) =>
@@ -39,31 +73,19 @@ export default function BlogList({ posts }: { posts: BlogPost[] }) {
       )
     : posts;
 
-  const setSelected = (next: string[]) => {
-    // Repeated `tag` params rather than a comma-joined string: the metadata
-    // schema allows any nonempty category, so `c++`, `a&b` or a category with
-    // a comma in it would not survive a hand-built query string.
-    const params = new URLSearchParams(next.map((tag) => ['tag', tag]));
-    // `replace` so a multi-chip session does not bury the previous page under
-    // one history entry per click.
-    router.replace(next.length ? `${pathname}?${params}` : pathname, {
-      scroll: false,
-    });
-  };
-
   return (
     <>
       <BlogFilter
         counts={sortedCounts}
         selected={selected}
         onToggle={(tag) =>
-          setSelected(
+          onChange(
             selected.includes(tag)
               ? selected.filter((t) => t !== tag)
               : [...selected, tag]
           )
         }
-        onClear={() => setSelected([])}
+        onClear={() => onChange([])}
       />
       {/* Remounting on selection change resets pagination without a
           setState-in-effect. */}
@@ -84,9 +106,10 @@ function PostGrid({ posts }: { posts: BlogPost[] }) {
 
   return (
     <>
+      <h2 className='visually-hidden'>Posts</h2>
       <div className={styles.postGrid}>
         {visible.map((post, index) => (
-          <BlogTileMDX key={post.slug} blog={post} eager={index === 0} />
+          <BlogTileMDX key={post.slug} blog={post} featured={index === 0} />
         ))}
       </div>
 
@@ -94,15 +117,11 @@ function PostGrid({ posts }: { posts: BlogPost[] }) {
         <div className={styles.loadMoreRow}>
           <button
             type='button'
-            className={`px-btn px-btn-theme ${styles.loadMore}`}
-            onClick={() =>
-              setVisibleCount((count) => count + PAGE_SIZE)
-            }
+            className='px-btn px-btn-theme'
+            onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
           >
             Load more
-            <span className={styles.loadMoreCount}>
-              {remaining} left
-            </span>
+            <span className={styles.loadMoreCount}>{remaining} left</span>
           </button>
         </div>
       )}

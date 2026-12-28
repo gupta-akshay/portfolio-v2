@@ -8,18 +8,15 @@
 // $px-theme stays the accent variable name so every component that already
 // references it recolours without churn.
 $px-theme: #fbbf24 !default; // Signal amber — primary accent
-$px-theme-rgb-1: rgba(251, 191, 36, 0.3);
-$px-theme-rgb-2: rgba(251, 191, 36, 0.15);
 $px-theme-hover: #ffcf4d;
 // Amber on paper fails contrast as text, so link/label text in light mode
 // uses this darkened amber instead.
 $px-theme-ink: #7a5c0d;
 
-$px-violet: #8b5cf6; // Secondary pop — remix badges, alt states
+$px-violet: #8b5cf6; // Secondary pop — cards, pressed toggles, fills
 
 // --- Surfaces -----------------------------------------------
 $px-bg-1: #0b0b10 !default; // Page canvas
-$px-bg-2: #14141c !default; // Panels / inputs
 $px-bg-3: #101018 !default; // Drawers / menus
 $px-dark: #14141c !default; // Card surface
 $px-white: #fff !default;
@@ -43,6 +40,7 @@ $bd-thin: 2px; // Secondary borders — inputs, chips
 // on the light one. A black shadow on a near-black page would be invisible.
 $shadow-sm: 4px 4px 0 var(--shadow-ink);
 $shadow-md: 6px 6px 0 var(--shadow-ink);
+$shadow-lg: 8px 8px 0 var(--shadow-ink); // Hero portrait, lifted cards
 $shadow-none: 0 0 0 var(--shadow-ink);
 
 // Mechanical press: element travels onto its own shadow
@@ -63,9 +61,26 @@ $fw-bold: 700;
 
 // Display type is uppercase with tightened tracking
 $track-display: -0.02em;
+$track-tight: -0.04em; // Headings above ~36px
 $track-label: 0.12em;
+
+// One scale for the whole site. Only one-off display figures (the hero name, the
+// 404, the footer call) set a size of their own.
+$fs-meta: 13px; // Mono labels, captions, chips — the smallest text anywhere
+$fs-small: 14px; // Buttons, dates
+$fs-body: 16px;
+$fs-lead: clamp(18px, 1.45vw, 20px);
+$fs-h4: clamp(18px, 1.7vw, 24px);
+$fs-h3: clamp(22px, 2vw, 28px);
+$fs-h2: clamp(28px, 3.4vw, 40px);
+
+// --- Spacing ------------------------------------------------
+// Everything sits on a 4px grid. These are the steps layouts share.
+$gap-card: 24px; // Card padding and the gutter between cards
+$gap-column: 64px; // Between the columns of a two-column layout
+$gap-block: 112px; // Between the blocks of a page
+$gap-block-sm: 64px;
 
 // --- Breakpoints --------------------------------------------
 $px-media-sm: 767px !default;
 $px-media-md: 991px !default;
-$px-media-lg: 1200px !default;

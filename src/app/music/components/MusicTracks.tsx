@@ -1,23 +1,17 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import LoadingIndicator from '@/app/components/LoadingIndicator/LoadingIndicator';
 import { Track } from '@/app/types';
+import MusicSkeleton from './MusicSkeleton';
 
 const AudioPlayer = dynamic(
   () => import('@/app/components/AudioPlayer/AudioPlayer'),
   {
-    loading: () => <LoadingIndicator />,
+    loading: () => <MusicSkeleton />,
     ssr: false,
   }
 );
 
-function MusicTracks({ tracks }: { tracks: Track[] }) {
-  return (
-    <div className='music-container'>
-      <AudioPlayer tracks={tracks} />
-    </div>
-  );
+export default function MusicTracks({ tracks }: { tracks: Track[] }) {
+  return <AudioPlayer tracks={tracks} />;
 }
-
-export default MusicTracks;

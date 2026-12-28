@@ -1,0 +1,43 @@
+@use '../variables' as *;
+@use '../mixin' as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 48px $gap-column;
+
+  @include down-md {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.aside {
+  > div {
+    padding-block: 24px;
+    border-top: $bd-thick solid var(--ink);
+  }
+
+  dt {
+    margin-bottom: 12px;
+    font-size: $fs-body;
+  }
+
+  dd {
+    color: var(--ink);
+    font-size: $fs-lead;
+    font-weight: $fw-bold;
+    letter-spacing: $track-display;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Doubled to outrank the single class react-hot-toast injects at runtime
+.toast.toast {
+  border: $bd-thick solid var(--ink);
+  border-radius: 0;
+  box-shadow: $shadow-sm;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: $fw-bold;
+}

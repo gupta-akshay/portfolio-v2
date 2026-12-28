@@ -1,79 +1,70 @@
 @use '../variables' as *;
 @use '../mixin' as *;
 
-// Light theme overrides
-:global(body.theme-light) {
-  .notFound::after {
-    background: radial-gradient(
-      circle at center,
-      rgba($px-theme, 0.12) 0%,
-      rgba($px-gray, 0.95) 70%,
-      $px-white 100%
-    );
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px $gap-column;
+  align-items: center;
+
+  h1 {
+    font-size: $fs-h2;
+  }
+
+  @include down-md {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.notFound {
-  min-height: 100vh;
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    right: -25vh;
-    top: -30vh;
-    width: 90vh;
-    height: 90vh;
-    border-radius: 0;
-    background: radial-gradient(
-      circle at center,
-      rgba($px-theme, 0.22) 0%,
-      rgba($px-bg-2, 0.86) 65%,
-      rgba($px-bg-1, 0.96) 100%
-    );
-    z-index: 0;
-  }
-
-  .container {
-    position: relative;
-    z-index: 1;
-  }
-
-  .notFoundContent {
-    min-height: calc(100vh - 120px);
-    position: relative;
-    z-index: 1;
-    padding: 2rem 1rem;
-    gap: 1rem;
-  }
-}
-
-.notFoundKicker {
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.code {
+  margin-left: -0.04em;
   color: $px-theme;
-  margin: 0;
+  font-size: clamp(130px, 21vw, 300px);
+  font-weight: $fw-bold;
+  letter-spacing: -0.07em;
+  line-height: 0.85;
+  margin-bottom: 24px;
+  // Amber alone fades into the paper; the hard ink edge holds the shape
+  text-shadow: 6px 6px 0 var(--ink);
 }
 
-.notFoundTitle {
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: 600;
-  color: $px-white;
-  margin: 0;
-
-  :global(body.theme-light) & {
-    color: $px-dark;
-  }
+.text {
+  margin: 16px 0 24px;
+  font-size: $fs-lead;
 }
 
-.notFoundDesc {
-  max-width: 36rem;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.plan {
+  border: $bd-thick solid var(--ink);
+  box-shadow: $shadow-md;
+  background: $px-bg-3;
   color: $px-body;
-  margin: 0 0 0.5rem;
+  font-family: $px-font-mono;
 
-  :global(body.theme-light) & {
-    color: $px-body-light;
+  figcaption {
+    padding: 12px 20px;
+    border-bottom: $bd-thick solid var(--ink);
+    background: var(--card);
+    color: var(--ink);
+    font-size: $fs-meta;
+    font-weight: $fw-bold;
+  }
+
+  pre {
+    padding: 24px 20px;
+    font: inherit;
+    font-size: $fs-small;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  b {
+    color: $px-theme;
   }
 }

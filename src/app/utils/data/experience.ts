@@ -1,12 +1,14 @@
 interface ExperienceRole {
   id: string;
   position: string;
+  /** Fits on a timeline clip a few characters wide */
+  shortTitle: string;
   startDate: string;
   endDate?: string;
   description: string;
 }
 
-interface CompanyExperience {
+export interface CompanyExperience {
   company: string;
   location: string;
   logo: string;
@@ -25,6 +27,7 @@ export const experienceData: CompanyExperience[] = [
       {
         id: 'senior-staff-engineer',
         position: 'Senior Staff Engineer',
+        shortTitle: 'Senior Staff',
         startDate: '2024-01-01',
         description:
           'Leading the architecture and implementation of CoreV3, a multi-tenant experiential learning platform that replaces a fragmented legacy PHP ecosystem. Built MCP servers that let AI assistants analyze PostgreSQL and search code across repositories, delivered a RAG-based support chatbot, led the zero-downtime migration of the Student Opportunity Center from Firestore to PostgreSQL, and cut Google Cloud Logging costs by 50%.',
@@ -32,6 +35,7 @@ export const experienceData: CompanyExperience[] = [
       {
         id: 'engineering-manager',
         position: 'Engineering Manager',
+        shortTitle: 'Eng. Manager',
         startDate: '2022-04-01',
         endDate: '2023-12-31',
         description:
@@ -40,6 +44,7 @@ export const experienceData: CompanyExperience[] = [
       {
         id: 'senior-sde',
         position: 'Senior Software Development Engineer',
+        shortTitle: 'Senior SDE',
         startDate: '2021-04-01',
         endDate: '2022-03-31',
         description:
@@ -48,6 +53,7 @@ export const experienceData: CompanyExperience[] = [
       {
         id: 'sde-ii',
         position: 'Software Development Engineer II',
+        shortTitle: 'SDE II',
         startDate: '2020-04-01',
         endDate: '2021-03-31',
         description:
@@ -56,6 +62,7 @@ export const experienceData: CompanyExperience[] = [
       {
         id: 'sde-i',
         position: 'Software Development Engineer I',
+        shortTitle: 'SDE I',
         startDate: '2019-03-18',
         endDate: '2020-03-31',
         description:
@@ -73,6 +80,7 @@ export const experienceData: CompanyExperience[] = [
       {
         id: 'ase-tcs',
         position: 'Assistant System Engineer',
+        shortTitle: 'ASE',
         startDate: '2018-10-14',
         endDate: '2019-03-17',
         description:
@@ -81,6 +89,7 @@ export const experienceData: CompanyExperience[] = [
       {
         id: 'ase-trainee-tcs',
         position: 'Assistant System Engineer - Trainee',
+        shortTitle: 'Trainee',
         startDate: '2017-09-13',
         endDate: '2018-09-30',
         description:

@@ -1,0 +1,13 @@
+// Above the page's own background and below everything in it
+.field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  color: var(--field);
+  image-rendering: pixelated;
+  pointer-events: none;
+
+  @media print {
+    display: none;
+  }
+}

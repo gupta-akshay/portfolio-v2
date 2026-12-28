@@ -8,7 +8,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { getSignedUrl as getCloudfrontSignedUrl } from '@aws-sdk/cloudfront-signer';
 import { Track } from '@/app/types';
-import { getTrackDuration } from '@/app/utils/trackPeaks';
+import { getTrackDuration, getTrackWave } from '@/app/utils/trackPeaks';
 import { serverEnv } from '@/env';
 import { logger } from '@/app/utils/logger';
 
@@ -79,6 +79,7 @@ export async function getAudioFilesList(): Promise<Track[]> {
 
         const key = item.Key || '';
         const duration = getTrackDuration(key);
+        const wave = getTrackWave(key);
 
         return {
           id: key,
@@ -89,9 +90,10 @@ export async function getAudioFilesList(): Promise<Track[]> {
           originalArtist: metadata.originalArtist,
           name: metadata.name,
           type: metadata.type,
-          // Peaks themselves are sent per-track by /api/music/url; only the
-          // cheap duration travels with the listing so every row can show it.
+          // Full peaks are sent per track by /api/music/url; the listing only
+          // carries what every row shows.
           ...(duration !== undefined && { duration }),
+          ...(wave !== undefined && { wave }),
         };
       })
       .sort((a, b) => b.year - a.year);
