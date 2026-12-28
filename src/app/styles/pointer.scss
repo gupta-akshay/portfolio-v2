@@ -1,0 +1,111 @@
+@use 'sass:list';
+@use './variables' as *;
+
+// What the page does with the pointer. PointerEffects sets `--px` and `--py`
+// (0 to 1, left to right and top to bottom) on the element under it. Without
+// them everything here falls back to the middle, so nothing depends on script.
+// Touch screens have no hover and skip all of it.
+
+// --- Flood ---------------------------------------------------
+// Fills with colour from the point where the pointer came in.
+.px-btn,
+.flood {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--flood, #{$px-violet});
+    clip-path: inset(
+      calc(var(--py, 0.5) * 100%) calc(100% - var(--px, 0.5) * 100%)
+        calc(100% - var(--py, 0.5) * 100%) calc(var(--px, 0.5) * 100%)
+    );
+  }
+}
+
+@media (hover: hover) {
+  .px-btn:not(:disabled):hover,
+  .flood:hover {
+    color: var(--flood-text, #{$px-black});
+
+    &::before {
+      clip-path: inset(0);
+    }
+  }
+}
+
+// --- Lean ----------------------------------------------------
+// A card gives way under the pointer and its hard shadow slides out from the
+// far side. Wide cards set a smaller `--lean`, as their edges travel further.
+.lean {
+  transition:
+    transform 0.12s linear,
+    box-shadow 0.12s linear;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .px-btn::before,
+  .flood::before {
+    transition: clip-path 0.2s steps(6, end);
+  }
+
+  .lean:hover:not(:active) {
+    transform: perspective(900px) translate(-4px, -4px)
+      rotateX(calc((1 - 2 * var(--py, 0.5)) * var(--lean, 3deg)))
+      rotateY(calc((2 * var(--px, 0.5) - 1) * var(--lean, 3deg)));
+    box-shadow: calc(14px - 12px * var(--px, 0.5))
+      calc(14px - 12px * var(--py, 0.5)) 0 var(--shadow-ink);
+  }
+}
+
+// --- Letters -------------------------------------------------
+// Display type stands up off the page letter by letter. The offsets move an
+// inline box, not a transform, so kerning between letters survives.
+$depth: 8;
+$sides: ();
+@for $i from 1 through $depth {
+  $offset: calc(var(--rise) * #{$i});
+  $sides: list.append(
+    $sides,
+    #{$offset} #{$offset} 0 var(--lift, #{$px-theme}),
+    comma
+  );
+}
+
+.letters b {
+  position: relative;
+  top: 0;
+  left: 0;
+  font-weight: inherit;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .letters b {
+    transition:
+      top 0.3s steps(4, end),
+      left 0.3s steps(4, end),
+      text-shadow 0.3s steps(4, end);
+
+    // The letter under the pointer, then its neighbours at half height
+    &:hover {
+      --rise: 0.01em;
+    }
+
+    &:has(+ b:hover),
+    b:hover + & {
+      --rise: 0.005em;
+    }
+
+    &:hover,
+    &:has(+ b:hover),
+    b:hover + & {
+      top: calc(var(--rise) * #{-$depth});
+      left: calc(var(--rise) * #{-$depth});
+      text-shadow: $sides;
+      transition-duration: 0s;
+    }
+  }
+}

@@ -5,7 +5,7 @@ import Icon from '@/app/components/Icon/Icon';
 
 import styles from './BlogFilter.module.scss';
 
-const COLLAPSED_COUNT = 10;
+const COLLAPSED_COUNT = 8;
 
 /**
  * Category chips over the post grid. Purely presentational — the selection
@@ -39,41 +39,34 @@ export default function BlogFilter({
 
   return (
     <div className={styles.bar} role='group' aria-label='Filter posts by topic'>
-      <span className={styles.label}>Filter by topic</span>
-
-      <div className={styles.chips}>
-        {visible.map(([tag, count]) => (
-          <button
-            key={tag}
-            type='button'
-            className={styles.chip}
-            aria-pressed={selected.includes(tag)}
-            onClick={() => onToggle(tag)}
-          >
-            {tag}
-            <span className={styles.count}>{count}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.actions}>
-        {(hidden > 0 || expanded) && (
-          <button
-            type='button'
-            className={styles.action}
-            aria-expanded={expanded}
-            onClick={() => setExpanded((on) => !on)}
-          >
-            {expanded ? 'Show fewer' : `+${hidden} more`}
-          </button>
-        )}
-        {selected.length > 0 && (
-          <button type='button' className={styles.action} onClick={onClear}>
-            <Icon name='times' />
-            Clear {selected.length}
-          </button>
-        )}
-      </div>
+      {visible.map(([tag, count]) => (
+        <button
+          key={tag}
+          type='button'
+          className='chip'
+          aria-pressed={selected.includes(tag)}
+          onClick={() => onToggle(tag)}
+        >
+          {tag}
+          <span>{count}</span>
+        </button>
+      ))}
+      {(hidden > 0 || expanded) && (
+        <button
+          type='button'
+          className='chip chip-quiet'
+          aria-expanded={expanded}
+          onClick={() => setExpanded((on) => !on)}
+        >
+          {expanded ? 'Show fewer' : `+${hidden} more`}
+        </button>
+      )}
+      {selected.length > 0 && (
+        <button type='button' className='chip chip-quiet' onClick={onClear}>
+          <Icon name='times' />
+          Clear {selected.length}
+        </button>
+      )}
     </div>
   );
 }

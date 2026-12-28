@@ -44,12 +44,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({
     >
       <div className={styles.queueHeader}>
         <h2 className={styles.queueTitle}>Up next</h2>
-        <button
-          type='button'
-          className={styles.queueClose}
-          onClick={onClose}
-          aria-label='Close queue'
-        >
+        <button type='button' onClick={onClose} aria-label='Close queue'>
           <Icon name='times' />
         </button>
       </div>

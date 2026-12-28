@@ -65,13 +65,13 @@ export const useQueueManager = (tracks: Track[]) => {
     setIsQueueVisible((prev) => !prev);
   };
 
-  // Rebuild the queue around a picked track: the tracks after it, or every
-  // other track in random order when shuffling
-  const queueFrom = (index: number) => {
+  // Rebuild the queue around a track picked from `list`, which may be filtered:
+  // the tracks after it, or every other one in random order when shuffling
+  const queueFrom = (picked: Track, list: Track[]) => {
     setQueue(
       isShuffleActive
-        ? shuffled(tracks.filter((_, i) => i !== index))
-        : tracks.slice(index + 1)
+        ? shuffled(list.filter((track) => track !== picked))
+        : list.slice(list.indexOf(picked) + 1)
     );
   };
 

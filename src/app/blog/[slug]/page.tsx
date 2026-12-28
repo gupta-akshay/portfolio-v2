@@ -1,7 +1,10 @@
+import { ViewTransition } from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import Layout from '@/app/components/Layout';
+import Letters from '@/app/components/Letters/Letters';
+import BlogTileMDX from '@/app/components/BlogTileMDX/BlogTileMDX';
 import EmojiReactions from '@/app/components/EmojiReactions/EmojiReactions';
 import ReadingProgressBar from '@/app/components/ReadingProgressBar/ReadingProgressBar';
 import MermaidRenderer from '@/app/components/MermaidRenderer/MermaidRenderer';
@@ -85,75 +88,101 @@ const SingleBlogPage = async ({ params }: SingleBlogPageProps) => {
     },
   };
 
+  // Most shared topics first; the sort is stable, so ties stay newest-first
+  const sharedTopics = (categories: string[]) =>
+    categories.filter((c) => metadata.categories.includes(c)).length;
+  const related = (await getAllBlogs())
+    .filter((other) => other.slug !== slug)
+    .sort(
+      (a, b) =>
+        sharedTopics(b.metadata.categories) -
+        sharedTopics(a.metadata.categories)
+    )
+    .slice(0, 3);
+
   return (
-    <Layout isBlog>
+    <>
       <BlogViewTracker slug={slug} />
       <ReadingProgressBar />
       <MermaidRenderer />
-      <TableOfContentsMDX headings={headings} />
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div
-        id={slug}
-        className={styles.singleBlog}
-        style={{
-          position: 'relative',
-          minHeight: '100vh',
-          overflowX: 'hidden',
-        }}
-      >
-        <div className='container' style={{ position: 'relative', zIndex: 10 }}>
-          <div className={styles.blogFeatureImg}>
-            {metadata.coverImage && (
+      <article id={slug} className={styles.singleBlog}>
+        <header className={`container ${styles.articleTitle}`}>
+          <Link href='/blog' className={styles.back}>
+            ← All posts
+          </Link>
+          <h1 aria-label={metadata.title}>
+            <Letters>{metadata.title}</Letters>
+          </h1>
+          <div className={styles.byline}>
+            <div className={styles.author}>
+              <Image
+                src={metadata.author.avatar}
+                alt=''
+                width={46}
+                height={46}
+              />
+              <div>
+                <strong>{metadata.author.name}</strong>
+                <time dateTime={metadata.publishedAt}>
+                  {formatDate(metadata.publishedAt)}
+                </time>{' '}
+                · {readingTime}
+              </div>
+            </div>
+            <div className={styles.hashtags}>
+              {metadata.categories.map((category) => (
+                <Link
+                  key={category}
+                  href={`/blog?tag=${encodeURIComponent(category)}`}
+                >
+                  {category}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </header>
+
+        <div className='container'>
+          <ViewTransition name={`cover-${slug}`} share='auto' default='none'>
+            <div className={`${styles.blogFeatureImg} lean`}>
               <Image
                 src={metadata.coverImage}
-                alt={metadata.coverImageAlt || metadata.title}
+                alt={metadata.coverImageAlt}
                 width={1792}
                 height={1024}
-                className={styles.blogImage}
-                sizes='(max-width: 991px) 100vw, 1110px'
+                sizes='(max-width: 1288px) 100vw, 1240px'
                 loading='eager'
+                fetchPriority='high'
               />
-            )}
-          </div>
-          <article className={`${styles.article} route-shell`}>
-            <div className={styles.articleTitle}>
-              <div className={styles.hashtags}>
-                {metadata.categories.map((category: string) => (
-                  <span key={category} className={styles.hashtag}>
-                    #{category}
-                  </span>
-                ))}
-              </div>
-              <h1>{metadata.title}</h1>
-              <div className={styles.media}>
-                <div className={styles.avatar}>
-                  <Image
-                    src={metadata.author.avatar}
-                    alt={metadata.author.name}
-                    width={45}
-                    height={45}
-                    style={{ objectFit: 'cover' }}
-                  />
-                </div>
-                <div className={styles.mediaBody}>
-                  <label>{metadata.author.name}</label>
-                  <span>
-                    {formatDate(metadata.publishedAt)} • {readingTime}
-                  </span>
-                </div>
-              </div>
             </div>
-            <div className={styles.articleContent}>
-              <Post />
-            </div>
-          </article>
+          </ViewTransition>
         </div>
-        <EmojiReactions blogSlug={slug} />
-      </div>
-    </Layout>
+
+        <div className={`container ${styles.layout}`}>
+          <TableOfContentsMDX headings={headings} />
+          <div className={styles.articleContent}>
+            <Post />
+            <EmojiReactions blogSlug={slug} />
+          </div>
+        </div>
+      </article>
+
+      <section className={`container ${styles.related}`}>
+        <div className='section-title'>
+          <h2>Keep reading</h2>
+          <Link href='/blog'>All posts →</Link>
+        </div>
+        <div className={styles.postGrid}>
+          {related.map((other) => (
+            <BlogTileMDX key={other.slug} blog={other} />
+          ))}
+        </div>
+      </section>
+    </>
   );
 };
 

@@ -43,6 +43,7 @@ $bd-thin: 2px; // Secondary borders — inputs, chips
 // on the light one. A black shadow on a near-black page would be invisible.
 $shadow-sm: 4px 4px 0 var(--shadow-ink);
 $shadow-md: 6px 6px 0 var(--shadow-ink);
+$shadow-lg: 8px 8px 0 var(--shadow-ink); // Hero portrait, lifted cards
 $shadow-none: 0 0 0 var(--shadow-ink);
 
 // Mechanical press: element travels onto its own shadow
@@ -63,7 +64,25 @@ $fw-bold: 700;
 
 // Display type is uppercase with tightened tracking
 $track-display: -0.02em;
+$track-tight: -0.04em; // Headings above ~36px
 $track-label: 0.12em;
+
+// One scale for the whole site. Only one-off display figures (the hero name, the
+// 404, the footer call) set a size of their own.
+$fs-meta: 13px; // Mono labels, captions, chips — the smallest text anywhere
+$fs-small: 14px; // Buttons, dates
+$fs-body: 16px;
+$fs-lead: clamp(18px, 1.45vw, 20px);
+$fs-h4: clamp(18px, 1.7vw, 24px);
+$fs-h3: clamp(22px, 2vw, 28px);
+$fs-h2: clamp(28px, 3.4vw, 40px);
+
+// --- Spacing ------------------------------------------------
+// Everything sits on a 4px grid. These are the steps layouts share.
+$gap-card: 24px; // Card padding and the gutter between cards
+$gap-column: 64px; // Between the columns of a two-column layout
+$gap-block: 112px; // Between the blocks of a page
+$gap-block-sm: 64px;
 
 // --- Breakpoints --------------------------------------------
 $px-media-sm: 767px !default;

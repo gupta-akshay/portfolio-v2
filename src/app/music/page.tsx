@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
-import Layout from '@/app/components/Layout';
-import LoadingIndicator from '@/app/components/LoadingIndicator/LoadingIndicator';
+import PageHeader from '@/app/components/PageHeader/PageHeader';
+import MusicSkeleton from '@/app/music/components/MusicSkeleton';
 import MusicTracks from '@/app/music/components/MusicTracks';
 import { getSiteUrl } from '@/lib/site-url';
 import { musicContent } from '@/lib/site-content';
@@ -27,9 +27,10 @@ async function TrackList() {
   return tracks ? (
     <MusicTracks tracks={tracks} />
   ) : (
-    <div className='warning-text'>
-      Failed to load tracks. Please try again later.
-    </div>
+    <p className='slab' role='alert'>
+      The track list could not be loaded. Reload the page to try again, or
+      listen on <a href='https://soundcloud.com/dj_ashay'>SoundCloud</a>.
+    </p>
   );
 }
 
@@ -53,39 +54,23 @@ export default function Music() {
   };
 
   return (
-    <Layout>
+    <>
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section
-        id='music'
-        data-nav-tooltip='Music'
-        className='pp-section pp-scrollable section music-section'
-        tabIndex={0}
-        role='region'
-        aria-label='Music Section'
-        style={{
-          position: 'relative',
-          minHeight: '100vh',
-          overflowX: 'hidden',
-        }}
-      >
-        <div className='container' style={{ position: 'relative', zIndex: 10 }}>
-          <div className='music-eyebrow'>Music</div>
-          <h1 className='music-heading'>
-            My Music<span>.</span>
-          </h1>
-          <div className='music-description route-shell'>
+      <section className='section'>
+        <div className='container'>
+          <PageHeader title='Music'>
             {musicContent.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
-          </div>
-          <Suspense fallback={<LoadingIndicator />}>
+          </PageHeader>
+          <Suspense fallback={<MusicSkeleton />}>
             <TrackList />
           </Suspense>
         </div>
       </section>
-    </Layout>
+    </>
   );
 }

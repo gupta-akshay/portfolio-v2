@@ -1,8 +1,11 @@
 import { Metadata } from 'next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
-import { spaceGrotesk, spaceMono, cookie } from './fonts';
+import { spaceGrotesk, spaceMono } from './fonts';
 import { ThemeProvider } from './context/ThemeContext';
+import PointerEffects from './components/PointerEffects/PointerEffects';
+import SiteNav from './components/SiteNav/SiteNav';
+import SiteFooter from './components/SiteFooter/SiteFooter';
 import Metrics from './metrics';
 import { getSiteUrl } from '@/lib/site-url';
 import { getYearsOfExperience } from './utils/helpers/format';
@@ -85,20 +88,23 @@ export default function RootLayout({
   return (
     // themeInitScript adds `theme-light` to <html>/<body> before hydration to
     // avoid a flash of the wrong theme, so React must tolerate the difference.
-    <html
-      lang='en'
-      data-scroll-behavior='smooth'
-      suppressHydrationWarning
-    >
+    <html lang='en' data-scroll-behavior='smooth' suppressHydrationWarning>
       <body
-        className={`${spaceGrotesk.variable} ${spaceMono.variable} ${cookie.variable}`}
+        className={`${spaceGrotesk.variable} ${spaceMono.variable}`}
         suppressHydrationWarning
       >
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <a href='#main-content' className='skip-link'>
           Skip to main content
         </a>
-        <ThemeProvider>{children}</ThemeProvider>
+        <PointerEffects />
+        <ThemeProvider>
+          <SiteNav />
+          <main id='main-content' tabIndex={-1}>
+            {children}
+          </main>
+          <SiteFooter />
+        </ThemeProvider>
         <Metrics />
         <SpeedInsights />
         <Analytics />

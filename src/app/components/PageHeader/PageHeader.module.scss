@@ -1,0 +1,44 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixin' as *;
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px $gap-column;
+  margin-bottom: 64px;
+
+  @include down-sm {
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+}
+
+.title {
+  font-size: clamp(46px, 8.4vw, 116px);
+  line-height: 0.92;
+  letter-spacing: $track-tight;
+  text-transform: uppercase;
+
+  i {
+    font-style: normal;
+    color: $px-theme;
+  }
+}
+
+.intro {
+  flex: 1 1 380px;
+  max-width: 600px;
+  font-size: $fs-lead;
+  line-height: 1.6;
+  text-wrap: pretty;
+
+  // Two paragraphs sit side by side under the title
+  &:has(p + p) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+    gap: 16px $gap-column;
+    max-width: none;
+  }
+}

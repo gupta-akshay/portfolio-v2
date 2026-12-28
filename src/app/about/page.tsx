@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Layout from '@/app/components/Layout';
+import PageHeader from '@/app/components/PageHeader/PageHeader';
 import Skills from '@/app/components/Skills/Skills';
 import Experience from '@/app/components/Experience/Experience';
 import GitHubCalendar from '@/app/components/GitHubCalendar/GitHubCalendarLazy';
@@ -71,72 +71,57 @@ export default function About() {
   };
 
   return (
-    <Layout>
+    <>
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section
-        id='about'
-        data-nav-tooltip='About'
-        className='pp-section pp-scrollable section about-section'
-        style={{
-          position: 'relative',
-          minHeight: '100vh',
-          overflowX: 'hidden',
-        }}
-      >
-        <div className='container' style={{ position: 'relative', zIndex: 10 }}>
-          <div className={styles.eyebrow}>About</div>
-
-          <div className={`${styles.hero} route-shell`}>
-            <h1 className={styles.heroTitle}>
-              {aboutContent.heading}
-              <span>.</span>
-            </h1>
-            <p className={styles.heroText}>
-              {aboutContent.paragraphs[0]?.replace(
-                '{years}',
-                String(yearsOfExperience)
-              )}
-            </p>
-            <p className={styles.heroText}>{aboutContent.paragraphs[1]}</p>
-            <Link className={styles.cta} href='/contact'>
-              Start a Conversation
-            </Link>
-          </div>
+      <section id='about' className='section'>
+        <div className='container'>
+          <PageHeader title={aboutContent.heading}>
+            {aboutContent.paragraphs.map((paragraph) => (
+              <p key={paragraph}>
+                {paragraph.replace('{years}', String(yearsOfExperience))}
+              </p>
+            ))}
+          </PageHeader>
 
           <div className={styles.block}>
-            <h2 className={styles.sectionHeading}>What I work with</h2>
-            <p className={styles.sectionIntro}>{aboutContent.skillsIntro}</p>
-            <Skills />
-          </div>
-
-          {/* Experience renders its own section heading */}
-          <div className={styles.block}>
+            <div className='section-title'>
+              <h2>Career arrangement</h2>
+              <Link href='/resume'>Full resume →</Link>
+            </div>
             <Experience />
           </div>
 
           <div className={styles.block}>
-            <h2 className={styles.sectionHeading}>Education</h2>
-            <ul className={styles.educationGrid}>
-              {aboutContent.education.map((item) => (
-                <li key={item.qualification} className={styles.educationCard}>
-                  <span className={styles.educationDates}>{item.dates}</span>
-                  <h3 className={styles.educationTitle}>
-                    {item.qualification}
-                  </h3>
-                  <p className={styles.educationInstitution}>
-                    {item.institution}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <div className='section-title'>
+              <h2>What I work with</h2>
+            </div>
+            <p className={styles.sectionIntro}>{aboutContent.skillsIntro}</p>
+            <Skills />
           </div>
 
-          <GitHubCalendar username='gupta-akshay' />
+          <div className={styles.block}>
+            <GitHubCalendar username='gupta-akshay' />
+          </div>
+
+          <div className='section-title'>
+            <h2>Education</h2>
+          </div>
+          <dl className={styles.education}>
+            {aboutContent.education.map((item) => (
+              <div key={item.qualification}>
+                <dt>{item.dates}</dt>
+                <dd>
+                  <strong>{item.qualification}</strong>
+                  {item.institution}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
-    </Layout>
+    </>
   );
 }

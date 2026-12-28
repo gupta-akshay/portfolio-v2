@@ -1,61 +1,43 @@
 @use '../../styles/variables' as *;
 
 .container {
-  min-height: 60vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 16px;
+  min-height: 80vh;
+  display: grid;
+  place-items: center;
+  padding: 140px 24px 80px;
 }
 
 .card {
-  max-width: 560px;
+  display: grid;
+  gap: 16px;
   width: 100%;
-  padding: 32px;
-  border-radius: 0;
-  background: rgba(11, 11, 19, 0.6);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(251, 191, 36, 0.25);
-
-  :global(.theme-light) & {
-    background: rgba(255, 255, 255, 0.75);
-    border-color: rgba(251, 191, 36, 0.35);
-  }
+  max-width: 620px;
 }
 
 .kicker {
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: $px-theme;
-  margin: 0 0 8px;
+  justify-self: start;
+  padding: 4px 12px;
+  background: $px-violet;
+  color: $px-black;
+  font-weight: $fw-bold;
 }
 
 .title {
-  margin: 0 0 12px;
-  font-size: 28px;
-}
-
-.message {
-  margin: 0 0 16px;
-  opacity: 0.85;
-  line-height: 1.5;
+  font-size: $fs-h2;
+  line-height: 1.05;
 }
 
 .digest {
-  margin: 0 0 20px;
-  font-size: 13px;
-  opacity: 0.65;
+  font-size: $fs-small;
 
   code {
-    background: rgba(251, 191, 36, 0.12);
-    padding: 2px 6px;
-    border-radius: 0;
+    font-family: $px-font-mono;
   }
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
+  margin-top: 8px;
 }

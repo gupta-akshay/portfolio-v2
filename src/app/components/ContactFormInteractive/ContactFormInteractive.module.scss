@@ -1,0 +1,56 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixin' as *;
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $gap-card;
+  align-content: start;
+
+  label {
+    color: var(--ink);
+    font-weight: $fw-bold;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 140px;
+  }
+
+  button {
+    justify-self: start;
+  }
+
+  @include down-sm {
+    grid-template-columns: 1fr;
+    gap: 16px;
+
+    button {
+      justify-self: stretch;
+    }
+  }
+}
+
+.note {
+  grid-column: 1 / -1;
+  font-size: $fs-small;
+}
+
+.row {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+
+  // Name and email share a line; everything after spans both columns
+  &:nth-of-type(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
+.error {
+  padding-left: 12px;
+  border-left: 6px solid $px-error;
+  color: var(--ink);
+  font-size: $fs-small;
+  font-weight: $fw-bold;
+}

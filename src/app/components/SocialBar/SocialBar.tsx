@@ -4,7 +4,7 @@ import { socialLinks } from '@/lib/site-content';
 import styles from './SocialBar.module.scss';
 
 /**
- * Floating slab of social links pinned near the bottom of the viewport.
+ * Slab of social links.
  * Brand marks keep their own colour; the monochrome ones follow the theme ink.
  */
 export default function SocialBar() {
@@ -16,7 +16,7 @@ export default function SocialBar() {
           href={social.url}
           target='_blank'
           rel='noopener noreferrer'
-          className={styles.link}
+          className={`${styles.link} flood`}
           title={social.label}
           aria-label={social.label}
         >

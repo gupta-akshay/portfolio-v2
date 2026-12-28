@@ -1,3 +1,4 @@
+import { condensePeaks, WAVE_BARS } from '@/app/components/AudioPlayer/utils';
 import peaksData from '@/app/data/track-peaks.json';
 
 interface TrackPeakEntry {
@@ -31,4 +32,15 @@ export function getTrackPeaks(path: string): string | undefined {
 /** Exact duration in seconds for a track, if it has been precomputed. */
 export function getTrackDuration(path: string): number | undefined {
   return data.tracks[path]?.duration;
+}
+
+/** A small waveform for a track, cheap enough to send with the whole listing. */
+export function getTrackWave(path: string): string | undefined {
+  const peaks = getTrackPeaks(path);
+  if (!peaks) return undefined;
+
+  const bars = condensePeaks(peaks, WAVE_BARS);
+  return Buffer.from(bars.map((bar) => Math.round(bar * 255))).toString(
+    'base64'
+  );
 }

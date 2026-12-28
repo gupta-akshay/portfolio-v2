@@ -1,19 +1,30 @@
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import { ComponentPropsWithoutRef } from 'react';
+import CopyButton from '@/app/components/CopyButton/CopyButton';
 
-// Code blocks get keyboard-scrollable region semantics; plain <pre> is left as is.
+// Code blocks get a language label, a copy button and keyboard-scrollable region
+// semantics. Mermaid fences stay bare: MermaidRenderer replaces them outright.
 function Pre({ className, ...props }: ComponentPropsWithoutRef<'pre'>) {
-  if (!className?.includes('language-')) return <pre {...props} />;
+  const language = /language-(\w+)/.exec(className ?? '')?.[1];
+  if (!language || language === 'mermaid') {
+    return <pre className={className} {...props} />;
+  }
 
   return (
-    <pre
-      className={className}
-      tabIndex={0}
-      role='region'
-      aria-label='Code snippet'
-      {...props}
-    />
+    <div className='code-block'>
+      <div className='code-block-bar'>
+        <span>{language}</span>
+        <CopyButton />
+      </div>
+      <pre
+        className={className}
+        tabIndex={0}
+        role='region'
+        aria-label={`Code snippet, ${language}`}
+        {...props}
+      />
+    </div>
   );
 }
 
@@ -39,8 +50,8 @@ function CustomLink({
   return (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target='_blank'
+      rel='noopener noreferrer'
       className={className}
       {...props}
     >
@@ -65,8 +76,8 @@ function CustomImage({
     <img
       src={src}
       alt={alt || ''}
-      loading="lazy"
-      decoding="async"
+      loading='lazy'
+      decoding='async'
       style={{ maxWidth: '100%', height: 'auto' }}
       {...props}
     />

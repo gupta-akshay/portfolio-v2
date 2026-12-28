@@ -9,7 +9,6 @@ import { useQueueManager } from './hooks/useQueueManager';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { TrackList, PlayerBar, QueuePanel, Toast } from './components';
 import { logger } from '@/app/utils/logger';
-import styles from './AudioPlayer.module.scss';
 
 const PREFS_KEY = 'audioPlayerPrefs';
 /** Pressing previous past this point restarts the track instead of going back */
@@ -321,7 +320,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     // oxlint-disable-next-line react/exhaustive-deps
   }, [currentTrackId, urlRefreshes]);
 
-  const handleTrackSelect = (index: number) => {
+  const handleTrackSelect = (index: number, from: Track[]) => {
     // Selecting the track that is already loaded toggles playback instead of
     // reloading it from scratch.
     if (index === currentTrackIndex) {
@@ -330,13 +329,13 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
     }
 
     const track = tracks[index];
-    if (track) {
-      Sentry.metrics.count('audio.track.play', 1, {
-        attributes: { track_id: track.id, track_name: track.name },
-      });
-    }
+    if (!track) return;
+
+    Sentry.metrics.count('audio.track.play', 1, {
+      attributes: { track_id: track.id, track_name: track.name },
+    });
     setCurrentTrackIndex(index);
-    queueFrom(index);
+    queueFrom(track, from);
   };
 
   const handleDownload = async (index: number) => {
@@ -488,7 +487,7 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
   };
 
   return (
-    <div className={styles.player} data-has-bar={!!currentTrack || undefined}>
+    <div data-has-bar={!!currentTrack || undefined}>
       {/* Always render the audio element, but with empty src if no track */}
       <audio
         ref={audioRef}
@@ -519,7 +518,6 @@ const AudioPlayer = ({ tracks }: { tracks: Track[] }) => {
         activePeaks={currentPeaks}
         queuedTrackIds={queuedTrackIds}
         onTrackSelect={handleTrackSelect}
-        onPlayPause={handlePlayPause}
         onAddToQueue={handleAddToQueue}
         onShare={handleShare}
         onDownload={handleDownload}

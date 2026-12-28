@@ -1,5 +1,4 @@
-'use client';
-
+import { ViewTransition } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { BlogPost } from '@/lib/mdx/types';
@@ -9,10 +8,11 @@ import styles from '../BlogTile/BlogTile.module.scss';
 
 const BlogTileMDX = ({
   blog,
-  eager = false,
+  featured = false,
 }: {
   blog: BlogPost;
-  eager?: boolean;
+  /** Full-row lead story, loaded eagerly because it opens the page */
+  featured?: boolean;
 }) => {
   const { metadata, slug, readingTime } = blog;
 
@@ -22,8 +22,8 @@ const BlogTileMDX = ({
 
   // Cards sit in a near-fixed-width grid, so a character budget approximates
   // "as many tags as fit on one line" without measuring the DOM.
-  // ponytail: char budget, swap for a ResizeObserver if the tile stops being
-  // a fixed-width grid cell.
+  // shortcut: char budget, swap for a ResizeObserver if tiles stop being
+  // fixed-width grid cells.
   const shownTags: string[] = [];
   let budget = 26;
   for (const category of metadata.categories) {
@@ -34,25 +34,41 @@ const BlogTileMDX = ({
   const overflowTags = metadata.categories.length - shownTags.length;
 
   return (
-    <article className={styles.card}>
+    <article className={`${styles.card} ${featured ? styles.featured : ''}`}>
       <Link
         href={blogHref}
-        className={styles.cardLink}
+        className={`${styles.cardLink} lean`}
         aria-label={`Read ${metadata.title}`}
       >
-        <div className={styles.cover}>
-          <Image
-            src={metadata.coverImage}
-            alt={metadata.coverImageAlt || metadata.title}
-            width={1792}
-            height={1024}
-            className={styles.coverImage}
-            sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px'
-            loading={eager ? 'eager' : 'lazy'}
-          />
-        </div>
+        {/* Morphs into the article's cover on the way in */}
+        <ViewTransition name={`cover-${slug}`} share='auto' default='none'>
+          <div className={styles.cover}>
+            <Image
+              src={metadata.coverImage}
+              alt={metadata.coverImageAlt || metadata.title}
+              width={1792}
+              height={1024}
+              className={styles.coverImage}
+              sizes={
+                featured
+                  ? '(max-width: 900px) 100vw, 720px'
+                  : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px'
+              }
+              loading={featured ? 'eager' : 'lazy'}
+              fetchPriority={featured ? 'high' : 'auto'}
+            />
+          </div>
+        </ViewTransition>
 
         <div className={styles.body}>
+          <div className={styles.meta}>
+            <time dateTime={metadata.publishedAt}>{formattedDate}</time>
+            <span>{readingTime}</span>
+          </div>
+          <h3 className={styles.title}>{metadata.title}</h3>
+          {metadata.excerpt && (
+            <p className={styles.excerpt}>{metadata.excerpt}</p>
+          )}
           <div className={styles.tagRow} title={metadata.categories.join(', ')}>
             {shownTags.map((category) => (
               <span key={category} className={styles.tag}>
@@ -60,17 +76,8 @@ const BlogTileMDX = ({
               </span>
             ))}
             {overflowTags > 0 && (
-              <span className={styles.tagMore}>+{overflowTags}</span>
+              <span className={styles.tag}>+{overflowTags}</span>
             )}
-          </div>
-          <h2 className={styles.title}>{metadata.title}</h2>
-          {metadata.excerpt && (
-            <p className={styles.excerpt}>{metadata.excerpt}</p>
-          )}
-          <div className={styles.meta}>
-            <time dateTime={metadata.publishedAt}>{formattedDate}</time>
-            <span aria-hidden='true'> · </span>
-            <span>{readingTime}</span>
           </div>
         </div>
       </Link>

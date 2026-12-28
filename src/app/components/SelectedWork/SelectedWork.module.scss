@@ -1,0 +1,182 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixin' as *;
+
+.work {
+  @include block-padding;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: $gap-card;
+
+  h3 {
+    font-size: $fs-h2;
+    letter-spacing: $track-tight;
+  }
+
+  p {
+    max-width: 56ch;
+    text-wrap: pretty;
+  }
+
+  @include down-md {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.featured {
+  --lean: 1.5deg;
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  @include down-md {
+    grid-row: auto;
+  }
+}
+
+// A terminal, so it stays dark in both themes like the code blocks do. Tall
+// enough for the longest answer: switching questions must not move the page.
+.session {
+  flex: 1;
+  min-height: 354px;
+  margin-block: 8px;
+  background: $px-bg-3;
+  border: $bd-thick solid var(--ink);
+  color: $px-body;
+  font-family: $px-font-mono;
+  font-size: $fs-small;
+  --focus: #{$px-theme};
+
+  > p {
+    padding: 12px 20px;
+    max-width: none;
+    background: var(--card);
+    color: var(--ink);
+    font-size: $fs-meta;
+    font-weight: $fw-bold;
+  }
+
+  details {
+    border-top: $bd-thin solid rgba($px-white, 0.24);
+  }
+
+  > p + details {
+    border-top: $bd-thick solid var(--ink);
+  }
+
+  summary {
+    display: flex;
+    gap: 12px;
+    padding: 14px 20px;
+    color: $px-white;
+    font-weight: $fw-bold;
+    line-height: 1.5;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: '>';
+      color: $px-theme;
+    }
+
+    &:hover {
+      background: rgba($px-white, 0.08);
+    }
+  }
+
+  [open] > summary {
+    color: $px-theme;
+  }
+
+  ol {
+    display: grid;
+    gap: 12px;
+    padding: 2px 20px 20px 40px;
+    list-style: none;
+  }
+
+  li {
+    padding-left: 16px;
+    border-left: $bd-thick solid $px-violet;
+    line-height: 1.6;
+  }
+
+  b {
+    display: block;
+    color: $px-white;
+  }
+
+  @include down-sm {
+    min-height: 484px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  @include down-sm {
+    > * {
+      flex: 1 1 auto;
+    }
+  }
+}
+
+// `--card` recolours `.slab` through its token. A `background` here would tie
+// with the one on `.slab` and lose whenever the global stylesheet loads last.
+.card {
+  --card: #{$px-violet};
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: $px-black;
+
+  &:last-child {
+    --card: #{$px-theme};
+  }
+
+  &:hover {
+    color: $px-black;
+  }
+
+  h3 {
+    color: inherit;
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+  }
+
+  li {
+    padding: 4px 10px;
+    border: $bd-thin solid $px-black;
+    font-family: $px-font-mono;
+    font-size: $fs-meta;
+    font-weight: $fw-bold;
+
+    // What the pipeline ends in
+    &:last-child {
+      background: $px-black;
+      color: $px-white;
+    }
+  }
+
+  > span {
+    margin-top: auto;
+    font-weight: $fw-bold;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+}

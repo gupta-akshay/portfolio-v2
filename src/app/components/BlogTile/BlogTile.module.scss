@@ -1,7 +1,5 @@
 @use '../../styles/variables' as *;
-
-$border-subtle: $px-ink;
-$shadow-card-float-hover: 8px 8px 0 var(--shadow-ink);
+@use '../../styles/mixin' as *;
 
 .card {
   display: flex;
@@ -11,130 +9,117 @@ $shadow-card-float-hover: 8px 8px 0 var(--shadow-ink);
   display: flex;
   flex-direction: column;
   width: 100%;
-  border-radius: 0;
-  overflow: hidden;
-  background: $px-dark;
-  border: 1px solid $border-subtle;
-  color: $px-white;
-  transition: all 0.3s ease-in-out;
+  background: var(--card);
+  border: $bd-thick solid var(--ink);
+  color: var(--ink);
 
   &:hover {
-    color: $px-white;
-    transform: translateY(-4px);
-    border-color: $px-theme-rgb-1;
-    box-shadow: $shadow-card-float-hover;
+    color: var(--ink);
   }
 }
 
 .cover {
-  height: 160px;
   position: relative;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, $px-bg-2, $px-bg-3);
+  background: $px-theme;
+  border-bottom: $bd-thick solid var(--ink);
 }
 
 .coverImage {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+// At rest the covers are printed in ink on amber, so a wall of them reads as
+// one set; pointing at one switches it to full colour. Touch screens have no
+// hover, so they always get the colour.
+@media (hover: hover) {
+  .cardLink:not(:hover, :focus-visible) .coverImage {
+    filter: grayscale(1) contrast(1.2) brightness(1.35);
+    mix-blend-mode: multiply;
+  }
+}
+
 .body {
-  padding: 22px;
+  padding: $gap-card;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   flex: 1;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: $px-font-mono;
+  font-size: $fs-meta;
+  color: var(--text);
+}
+
+.title {
+  font-size: $fs-h4;
+  line-height: 1.18;
+  letter-spacing: $track-tight;
+}
+
+.excerpt {
+  font-size: $fs-body;
+  line-height: 1.5;
+  color: var(--text);
+  flex: 1;
+  text-wrap: pretty;
 }
 
 .tagRow {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
+  gap: 8px;
   overflow: hidden;
 }
 
-.tag,
-.tagMore {
+.tag {
   flex: none;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  padding: 3px 7px;
-  border: 1px solid $px-theme-rgb-1;
-  background: $px-theme-rgb-2;
-  color: $px-theme;
-}
-
-.tagMore {
   font-family: $px-font-mono;
-  border-color: rgba($px-white, 0.2);
-  background: rgba($px-white, 0.05);
-  color: $px-body;
+  font-size: $fs-meta;
+  font-weight: $fw-bold;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border: $bd-thin solid var(--ink);
+  color: var(--ink);
 }
 
-.title {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  margin: 0;
-  color: inherit;
-  text-wrap: pretty;
-}
+// The lead story spans the row: cover on the left, copy on the right
+.featured {
+  grid-column: 1 / -1;
+  --lean: 1.2deg;
 
-.excerpt {
-  font-size: 14px;
-  line-height: 1.6;
-  color: $px-body;
-  margin: 0;
-  flex: 1;
-  text-wrap: pretty;
-}
-
-.meta {
-  font-size: 13px;
-  color: $px-body;
-  opacity: 0.7;
-}
-
-:global(body.theme-light) {
-  .cardLink {
-    background: $px-gray;
-    border-color: rgba($px-dark, 0.1);
-    color: $px-dark;
-
-    &:hover {
-      color: $px-dark;
-      border-color: $px-theme-rgb-1;
+  @media (min-width: 900px) {
+    .cardLink {
+      flex-direction: row;
     }
-  }
 
-  .cover {
-    background: linear-gradient(135deg, #ececf5, #f7f7ff);
-  }
+    .cover {
+      flex: 0 0 58%;
+      border-bottom: 0;
+      border-right: $bd-thick solid var(--ink);
+    }
 
-  .excerpt,
-  .meta {
-    color: $px-body-light;
-  }
+    .body {
+      padding: 40px;
+      gap: 20px;
+    }
 
-  // Amber text is ~1.6:1 on the light canvas — swap for the ink accent.
-  .tag {
-    color: $px-theme-ink;
-    border-color: rgba($px-theme-ink, 0.35);
-  }
+    .title {
+      font-size: $fs-h2;
+      line-height: 1.04;
+      letter-spacing: $track-tight;
+    }
 
-  .tagMore {
-    color: $px-body-light;
-    border-color: rgba($px-dark, 0.2);
-    background: rgba($px-dark, 0.05);
+    .excerpt {
+      font-size: $fs-lead;
+    }
   }
 }

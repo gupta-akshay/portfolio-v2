@@ -20,7 +20,6 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [userReactions, setUserReactions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
   const [isFetched, setIsFetched] = useState(false);
   const [hasError, setHasError] = useState(false);
 
@@ -103,12 +102,7 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
 
     void fetchReactions(abortController.signal); // async — setState is never called synchronously
 
-    // Show the reactions bar after a short delay
-    const timer = setTimeout(() => setIsVisible(true), 1000);
-    return () => {
-      abortController.abort();
-      clearTimeout(timer);
-    };
+    return () => abortController.abort();
   }, [blogSlug]);
 
   const getReactionCount = (emoji: string) => {
@@ -116,34 +110,35 @@ export default function EmojiReactions({ blogSlug }: EmojiReactionsProps) {
     return reaction ? reaction.count : 0;
   };
 
-  if (!isVisible || !isFetched) return null;
-
   return (
-    <div className={styles.emojiReactionsContainer}>
+    <div className={styles.reactions} role='group' aria-label='Reactions'>
+      <p className={styles.prompt}>Leave a reaction</p>
+      <div className={styles.buttons}>
+        {EMOJI_OPTIONS.map((emoji) => {
+          const count = getReactionCount(emoji);
+
+          return (
+            <button
+              key={emoji}
+              type='button'
+              onClick={() => handleReaction(emoji)}
+              // Until the saved state is known a click could toggle it off
+              disabled={isLoading || !isFetched}
+              aria-pressed={userReactions.includes(emoji)}
+              aria-label={`React with ${emoji}, ${count} so far`}
+              className={styles.button}
+            >
+              <span className={styles.emoji}>{emoji}</span>
+              <span className={styles.count}>{count}</span>
+            </button>
+          );
+        })}
+      </div>
       {hasError && (
         <p className={styles.error} role='alert'>
           Could not save your reaction. Please try again.
         </p>
       )}
-      <div className={styles.emojiReactionsBar}>
-        {EMOJI_OPTIONS.map((emoji) => {
-          const count = getReactionCount(emoji);
-          const isUserReaction = userReactions.includes(emoji);
-
-          return (
-            <button
-              key={emoji}
-              onClick={() => handleReaction(emoji)}
-              disabled={isLoading}
-              className={`${styles.emojiReactionBtn} ${isUserReaction ? styles.userReacted : ''}`}
-              title={`React with ${emoji}`}
-            >
-              <span className={styles.emoji}>{emoji}</span>
-              {count > 0 && <span className={styles.count}>{count}</span>}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }

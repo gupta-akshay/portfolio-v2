@@ -1,6 +1,13 @@
 'use client';
 
-import { createContext, useContext, useSyncExternalStore, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useSyncExternalStore,
+  MouseEvent,
+  ReactNode,
+} from 'react';
+import { flushSync } from 'react-dom';
 import { ThemeContextType } from '@/app/types';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -80,9 +87,32 @@ const getClientSnapshot = (): boolean => getThemeStore().getSnapshot();
 // server and on the first client render.
 const getServerSnapshot = (): boolean => false;
 
-const toggleTheme = (): void => {
+/** Flip the theme, opening the new one as a square from the pressed button. */
+const toggleTheme = (event: MouseEvent<HTMLElement>): void => {
   const store = getThemeStore();
-  store.setIsLight(!store.getSnapshot());
+  const next = !store.getSnapshot();
+
+  // Browsers without transition types also lack the selector that styles this
+  if (
+    !('ViewTransition' in window && 'types' in ViewTransition.prototype) ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    store.setIsLight(next);
+    return;
+  }
+
+  const { top, right, bottom, left } =
+    event.currentTarget.getBoundingClientRect();
+  document.documentElement.style.setProperty(
+    '--wipe-from',
+    `inset(${top}px ${window.innerWidth - right}px ${window.innerHeight - bottom}px ${left}px)`
+  );
+  const transition = document.startViewTransition({
+    update: () => flushSync(() => store.setIsLight(next)),
+    types: ['theme'],
+  });
+  // Rejects when a second press skips this one; the theme still changes
+  transition.ready.catch(() => {});
 };
 
 // ---------------------------------------------------------------------------

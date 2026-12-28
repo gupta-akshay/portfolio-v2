@@ -1,148 +1,50 @@
 @use '../variables' as *;
+@use '../mixin' as *;
 
-$border-subtle: $px-ink;
-$card-bg: $px-dark;
-$shadow-btn-theme: 4px 4px 0 var(--shadow-ink);
-$shadow-btn-theme-hover: 6px 6px 0 var(--shadow-ink);
+.block {
+  margin-bottom: $gap-block;
 
-.eyebrow {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: $px-theme;
-  margin-bottom: 12px;
-}
-
-.heroTitle {
-  font-size: clamp(32px, 4vw, 46px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  color: $px-white;
-  margin: 0 0 20px;
-  text-wrap: pretty;
-
-  span {
-    color: $px-theme;
+  @include down-sm {
+    margin-bottom: $gap-block-sm;
   }
-}
-
-.heroText {
-  font-size: 17px;
-  line-height: 1.75;
-  color: $px-body;
-  margin: 0 0 16px;
-  text-wrap: pretty;
-
-  &:last-of-type {
-    margin-bottom: 28px;
-  }
-}
-
-.cta {
-  display: inline-flex;
-  padding: 13px 26px;
-  border-radius: 0;
-  background: $px-theme;
-  color: $px-dark;
-  font-weight: 600;
-  font-size: 15px;
-  box-shadow: $shadow-btn-theme;
-  transition: all 0.2s ease-in-out;
-
-  &:hover {
-    color: $px-dark;
-    box-shadow: $shadow-btn-theme-hover;
-    transform: translateY(-2px);
-  }
-}
-
-.sectionHeading {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: $px-white;
-  margin: 0 0 28px;
 }
 
 .sectionIntro {
-  font-size: 16px;
-  line-height: 1.75;
-  color: $px-body;
-  margin: -16px 0 28px;
-  max-width: 720px;
+  max-width: 68ch;
+  margin-bottom: 32px;
+  font-size: $fs-lead;
   text-wrap: pretty;
 }
 
-.block {
-  margin-bottom: 88px;
-}
+.education {
+  > div {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) 3fr;
+    gap: 8px 32px;
+    align-items: baseline;
+    padding-block: 24px;
 
-.educationGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+    & + div {
+      border-top: $bd-thin solid var(--ink);
+    }
 
-.educationCard {
-  padding: 24px;
-  border-radius: 0;
-  background: $card-bg;
-  border: 1px solid $border-subtle;
-  transition: all 0.3s ease-in-out;
-
-  &:hover {
-    border-color: $px-theme-rgb-1;
-    transform: translateY(-2px);
-  }
-}
-
-.educationDates {
-  display: block;
-  font-size: 13px;
-  color: $px-theme;
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-
-.educationTitle {
-  font-size: 17px;
-  font-weight: 600;
-  color: $px-white;
-  margin: 0 0 4px;
-}
-
-.educationInstitution {
-  font-size: 14px;
-  color: $px-body;
-  margin: 0;
-}
-
-@media (max-width: 900px) {
-  .block {
-    margin-bottom: 64px;
-  }
-}
-
-:global(body.theme-light) {
-  .heroTitle,
-  .sectionHeading,
-  .educationTitle {
-    color: $px-dark;
+    @include down-sm {
+      grid-template-columns: 1fr;
+    }
   }
 
-  .heroText,
-  .sectionIntro,
-  .educationInstitution {
-    color: $px-body-light;
+  dt {
+    font-family: $px-font-mono;
+    font-weight: $fw-bold;
+    color: var(--accent-text);
   }
 
-  .educationCard {
-    background: $px-gray;
-    border-color: rgba($px-dark, 0.1);
+  strong {
+    display: block;
+    color: var(--ink);
+    font-size: $fs-h3;
+    letter-spacing: $track-display;
+    line-height: 1.2;
+    margin-bottom: 4px;
   }
 }

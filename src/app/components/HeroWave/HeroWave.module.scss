@@ -1,0 +1,134 @@
+@use '../../styles/variables' as *;
+
+.wave {
+  display: block;
+  position: relative;
+  color: var(--ink);
+  border-bottom: $bd-thick solid var(--ink);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+
+  strong {
+    display: block;
+    font-size: $fs-lead;
+    line-height: 1.3;
+  }
+}
+
+.play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: $bd-thin solid var(--ink);
+  background: var(--card);
+
+  .wave:hover & {
+    background: $px-theme;
+    color: $px-black;
+    box-shadow: $shadow-sm;
+  }
+}
+
+.meta {
+  font-family: $px-font-mono;
+  font-size: $fs-meta;
+  color: var(--text);
+}
+
+@keyframes barRise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes play {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.bars {
+  display: flex;
+  gap: 3px;
+  height: clamp(72px, 10vh, 132px);
+  position: relative;
+  isolation: isolate;
+  background: var(--canvas);
+
+  // Each bar is a full-height cell, so the pointer needs no aim; the visible
+  // block is its background, and `--boost` lifts it near the pointer.
+  i {
+    flex: 1;
+    --boost: 0%;
+    background: linear-gradient(var(--ink), var(--ink)) bottom no-repeat;
+    background-size: 100% calc(8% + var(--h) * 70% + var(--boost));
+    transform-origin: bottom;
+    animation: barRise 0.4s steps(5, end) both;
+    animation-delay: calc(var(--i) * 5ms);
+    transition: background-size 0.24s steps(5, end);
+  }
+
+  // Paints the played part. White bars multiply to amber on the dark canvas,
+  // black bars screen to amber on the light one; the canvas barely shifts.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: $px-theme;
+    mix-blend-mode: multiply;
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+
+    :global(.theme-light) & {
+      mix-blend-mode: screen;
+    }
+  }
+}
+
+@media (hover: hover) {
+  .bars i {
+    &:hover {
+      --boost: 22%;
+      transition-duration: 0s;
+    }
+
+    &:has(+ :hover),
+    :hover + & {
+      --boost: 15%;
+    }
+
+    &:has(+ * + :hover),
+    :hover + * + & {
+      --boost: 8%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .bars::after {
+      transform: none;
+      animation: play linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85vh;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .bars {
+    gap: 2px;
+
+    i:nth-child(even) {
+      display: none;
+    }
+  }
+}

@@ -1,13 +1,10 @@
 import { Suspense } from 'react';
-import Layout from '@/app/components/Layout';
-import BlogList from './BlogList';
-import LoadingIndicator from '@/app/components/LoadingIndicator/LoadingIndicator';
+import BlogList, { BlogListView } from './BlogList';
+import PageHeader from '@/app/components/PageHeader/PageHeader';
 import { getAllBlogs } from '@/lib/mdx';
 import { getSiteUrl } from '@/lib/site-url';
 import { blogIntro } from '@/lib/site-content';
 import { createPageMetadata } from '@/lib/metadata';
-
-import styles from '@/app/styles/sections/blogSection.module.scss';
 
 const siteUrl = getSiteUrl();
 
@@ -19,7 +16,7 @@ export const metadata = createPageMetadata({
   imageAlt: 'Akshay Gupta Blog - Engineering, Architecture, and Performance',
 });
 
-async function BlogPosts() {
+export default async function Blog() {
   const posts = await getAllBlogs();
 
   const jsonLd = {
@@ -58,42 +55,19 @@ async function BlogPosts() {
   };
 
   return (
-    <>
+    <section id='blog' className='section'>
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <BlogList posts={posts} />
-    </>
-  );
-}
-
-export default function Blog() {
-  return (
-    <Layout>
-      <section
-        id='blog'
-        data-nav-tooltip='Blog'
-        className='pp-section pp-scrollable section'
-        style={{
-          position: 'relative',
-          minHeight: '100vh',
-          overflowX: 'hidden',
-        }}
-      >
-        <div className='container' style={{ position: 'relative', zIndex: 10 }}>
-          <div className={styles.eyebrow}>Blog</div>
-          <h1 className={styles.heading}>
-            Writing<span>.</span>
-          </h1>
-          <div className='route-shell'>
-            <p className={styles.intro}>{blogIntro}</p>
-          </div>
-          <Suspense fallback={<LoadingIndicator />}>
-            <BlogPosts />
-          </Suspense>
-        </div>
-      </section>
-    </Layout>
+      <div className='container'>
+        <PageHeader title='Writing'>
+          <p>{blogIntro}</p>
+        </PageHeader>
+        <Suspense fallback={<BlogListView posts={posts} />}>
+          <BlogList posts={posts} />
+        </Suspense>
+      </div>
+    </section>
   );
 }

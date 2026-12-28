@@ -1,15 +1,20 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import Layout from '@/app/components/Layout';
+import Letters from '@/app/components/Letters/Letters';
+import BlogTileMDX from '@/app/components/BlogTileMDX/BlogTileMDX';
+import HeroWave from '@/app/components/HeroWave/HeroWave';
 import Icon from '@/app/components/Icon/Icon';
-import SocialBar from '@/app/components/SocialBar/SocialBar';
+import SelectedWork from '@/app/components/SelectedWork/SelectedWork';
+import { getAllBlogs } from '@/lib/mdx';
 import { getSiteUrl } from '@/lib/site-url';
-import { homeContent } from '@/lib/site-content';
+import { contactContent, homeContent } from '@/lib/site-content';
 import { getYearsOfExperience } from '@/app/utils/helpers/format';
+import { skillsData } from '@/app/utils/data/skills';
 
 import styles from './styles/sections/homeBanner.module.scss';
 
-export default function Home() {
+export default async function Home() {
+  const latestPosts = (await getAllBlogs()).slice(0, 3);
   const siteUrl = getSiteUrl();
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -46,23 +51,25 @@ export default function Home() {
   };
 
   return (
-    <Layout>
+    <>
       <script
         type='application/ld+json'
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section id='home' className={`pp-section ${styles.hero}`}>
-        <div className={styles.glow} aria-hidden='true' />
-        <div className={styles.grid}>
-          <div className={`${styles.copy} route-shell`}>
-            <div className={styles.badge}>
-              <span className={styles.badgeDot} aria-hidden='true' />
+      <section id='home' className={styles.hero}>
+        <div className={`container ${styles.grid}`}>
+          <div className={styles.copy}>
+            <p className={styles.badge}>
               {homeContent.role} · {homeContent.employer.name}
-            </div>
-            <h1 className={styles.title}>
-              Akshay
-              <br />
-              Gupta<span>.</span>
+            </p>
+            <h1 className={styles.title} aria-label='Akshay Gupta'>
+              <span>
+                <Letters>Akshay</Letters>
+              </span>{' '}
+              <span>
+                <Letters>Gupta</Letters>
+                <i aria-hidden='true'>.</i>
+              </span>
             </h1>
             <p className={styles.lead}>{homeContent.lead}.</p>
             <p className={styles.desc}>
@@ -77,33 +84,59 @@ export default function Home() {
               , {homeContent.intro}
             </p>
             <div className={styles.actions}>
-              <Link className={styles.primaryBtn} href='/resume'>
-                View Resume
+              <Link className='px-btn px-btn-theme' href='/resume'>
+                View resume
               </Link>
-              <Link className={styles.secondaryBtn} href='/contact'>
-                Get in Touch
-              </Link>
-              <Link className={styles.textLink} href='/music'>
-                <Icon name='music' aria-hidden='true' />I also make music →
+              <Link className='px-btn' href='/contact'>
+                Get in touch
               </Link>
             </div>
           </div>
-          <div className={styles.media}>
-            <div className={styles.mediaFrame}>
-              <Image
-                src='/images/home-banner.webp'
-                alt='Akshay Gupta - Senior Staff Engineer at PeopleGrove'
-                width={600}
-                height={600}
-                priority
-                fetchPriority='high'
-                sizes='(max-width: 900px) 420px, (max-width: 1200px) 45vw, 540px'
-              />
-            </div>
-          </div>
+
+          <figure className={`${styles.portrait} lean`}>
+            <Image
+              src='/images/home-banner.webp'
+              alt='Akshay Gupta - Senior Staff Engineer at PeopleGrove'
+              width={600}
+              height={600}
+              priority
+              fetchPriority='high'
+              sizes='(max-width: 900px) 420px, (max-width: 1200px) 40vw, 480px'
+            />
+            <figcaption>
+              <span>{contactContent.location.split(',')[0]}</span>
+              <span>{getYearsOfExperience()}+ years shipping</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <HeroWave />
+      </section>
+
+      <SelectedWork />
+
+      <section className={styles.ribbon} aria-label='Technologies I work with'>
+        <ul className={styles.ribbonTrack}>
+          {skillsData.map((skill) => (
+            <li key={skill.name}>
+              <Icon name={skill.icon} />
+              {skill.name}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={`container ${styles.writing}`}>
+        <div className='section-title'>
+          <h2>Latest writing</h2>
+          <Link href='/blog'>All posts →</Link>
+        </div>
+        <div className={styles.posts}>
+          {latestPosts.map((post) => (
+            <BlogTileMDX key={post.slug} blog={post} />
+          ))}
         </div>
       </section>
-      <SocialBar />
-    </Layout>
+    </>
   );
 }

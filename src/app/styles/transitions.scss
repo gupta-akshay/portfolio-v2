@@ -1,0 +1,104 @@
+@use './variables' as *;
+
+// Motion lives here. Three rules hold it together:
+//   1. Slabs are mechanical: they press down, pop up, and move in steps.
+//   2. Nothing is ever hidden waiting for an animation, so a browser without
+//      scroll timelines or view transitions simply shows the finished page.
+//   3. All of it is CSS, off the main thread where the property allows.
+
+// --- Slab pop -----------------------------------------------
+// A slab rises off the page as it scrolls in, growing its own hard shadow.
+@keyframes slab-pop {
+  from {
+    transform: translate(var(--pop, 6px), var(--pop, 6px));
+    box-shadow: $shadow-none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pop {
+      animation: slab-pop linear both;
+      animation-timeline: view();
+      animation-range: entry 20% entry 90%;
+    }
+  }
+}
+
+// --- View transitions ---------------------------------------
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+// The nav is the fixed point: it never moves and always stays on top
+::view-transition-group(site-nav) {
+  z-index: 10;
+  animation: none;
+}
+
+::view-transition-old(site-nav) {
+  display: none;
+}
+
+::view-transition-new(site-nav) {
+  animation: none;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+::view-transition-old(.page) {
+  animation: page-out 0.09s linear both;
+}
+
+::view-transition-new(.page) {
+  animation: page-in 0.24s steps(8, end) both;
+}
+
+// Theme switch: the new theme opens as a square from the toggle itself.
+// `--wipe-from` is the button's rectangle, set by ThemeContext.
+@keyframes theme-wipe {
+  from {
+    clip-path: var(--wipe-from, inset(0 0 100% 0));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+:root:active-view-transition-type(theme) {
+  .site-nav {
+    view-transition-name: none;
+  }
+
+  &::view-transition-old(root) {
+    animation: none;
+  }
+
+  &::view-transition-new(root) {
+    animation: theme-wipe 0.45s cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
