@@ -57,7 +57,7 @@ public/               # Static assets
 
 **Theme**: `ThemeContext` stores dark/light preference in `localStorage` and toggles `theme-light` on `<html>` and `<body>`; an inline script in `layout.tsx` applies it before hydration (hence `suppressHydrationWarning`). Everything that differs between themes is a custom property on `:root` in `globals.scss` (`--canvas`, `--card`, `--ink`, `--text`, `--accent-text`, `--rule`, `--dots`, `--field`, `--focus`, `--shadow-ink`). Components use those and need no light-mode overrides of their own.
 
-**Shell and navigation**: the root layout mounts `PointerEffects`, `SiteNav`, `<main>` and `SiteFooter` once; `template.tsx` wraps each page in a view transition. `src/app/components/SiteNav/SiteNav.tsx` is a fixed top bar (there is no sidebar). Below 820px the links collapse into a dropdown with a backdrop. Scroll locking pins `body` to `position: fixed` at its current offset — `overflow: hidden` on the root is not reliable in Chromium and is ignored by iOS Safari.
+**Shell and navigation**: the root layout mounts `PointerEffects`, `SiteNav`, `<main>` and `SiteFooter` once; `template.tsx` wraps each page in a view transition. Do not add a root `loading.tsx`: it puts every page in a Suspense boundary, and React sends any boundary over about 12 KB hidden behind its fallback until a script runs, even on static pages. Only `/music` waits for the server, so it has its own. `src/app/components/SiteNav/SiteNav.tsx` is a fixed top bar (there is no sidebar). Below 820px the links collapse into a dropdown with a backdrop. Scroll locking pins `body` to `position: fixed` at its current offset — `overflow: hidden` on the root is not reliable in Chromium and is ignored by iOS Safari.
 
 ### Cross-cutting infra
 
@@ -94,7 +94,7 @@ The design language is **neo-brutalist**: square corners, thick ink borders, har
 - **Reuse the shared pieces before writing new ones.** `PageHeader` opens every page. `base.scss` has `.container`, `.section`, `.section-title`, `.px-btn`, `.slab`, `.chip` and `.field`. Type sizes (`$fs-*`), spacing (`$gap-*`) and shadows (`$shadow-*`) are tokens in `variables.scss`; do not add values between them.
 - **Never fight a shared class from a CSS module.** `.slab` and a module class have equal specificity, so whichever stylesheet loads last wins, and hot reload changes that order. Set the token the shared class reads instead: `--card: #{$px-violet}`, not `background: $px-violet`.
 - **Offset shadows must use `var(--shadow-ink)`** (or the `$shadow-*` tokens built on it). It resolves to white on the dark canvas and black on the light one — a hardcoded black shadow is invisible on a near-black page.
-- **Amber is not usable as text on light backgrounds** (~1.6:1). Use `var(--accent-text)` for accent-coloured *text*; keep `$px-theme` for fills and borders.
+- **Amber is not usable as text on light backgrounds** (~1.6:1). Use `var(--accent-text)` for accent-coloured _text_; keep `$px-theme` for fills and borders.
 - **Corners are square.** A global reset sets `border-radius: 0`; do not reintroduce radii, including on badges, avatars and circular controls.
 - Base element styles that components may need to override are written with `:where()` so they carry zero specificity — follow that pattern rather than reaching for `!important`.
 
